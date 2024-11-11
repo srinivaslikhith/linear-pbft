@@ -1,0 +1,166 @@
+#include <grpcpp/grpcpp.h>
+#include "pbft.grpc.pb.h"
+#include "server.h"
+#include "pbft.h"
+
+// client implementation 
+Client::Client(std::shared_ptr<grpc::Channel> channel)
+    : stub_(pbft::PBFTService::NewStub(channel)) {}
+
+void Client::SendPrePrepare(const pbft::PrePrepareRequest& msg) {
+    google::protobuf::Empty empty;
+    grpc::ClientContext context;
+
+    grpc::Status status = stub_->PrePrepare(&context, msg, &empty);
+    
+    if (!status.ok()) {
+        std::cerr << "Failed to send PrePrepare to replica " << msg.replica_id() << ": " << status.error_message() << std::endl;
+    } else {
+        std::cout << " Sent PrePrepare " << std::endl;
+    }
+}
+
+void Client::SendPrepare(const pbft::PrepareRequest& prepare) {
+    google::protobuf::Empty empty;
+    grpc::ClientContext context;
+    grpc::Status status = stub_->Prepare(&context, prepare, &empty);
+
+    if (!status.ok()) {
+        std::cerr << "Failed to send Prepare to replica " << ": " << status.error_message() << std::endl;
+    } else {
+        std::cout << "Sent Prepare " << std::endl;
+    }
+
+}
+
+void Client::SendCommit(const pbft::CommitRequest& commit) {
+    google::protobuf::Empty empty;
+    grpc::ClientContext context;
+    grpc::Status status = stub_->Commit(&context, commit, &empty);
+
+    if (!status.ok()) {
+        std::cerr << "Failed to send commit to replica " << ": " << status.error_message() << std::endl;
+    } else {
+        std::cout << "sent commit" << std::endl;
+    }
+
+}
+
+void PBFTH::SendPrePrepareMessage(const pbft::PrePrepareRequest& msg) {
+    std::cout << "Sending Pre-prepare with sequence number: " << msg.sequence_number() << std::endl;
+    std::vector<std::future<void>> futures;
+
+    for (const auto& pair : CLIENT_PORT_MAPPINGS) {
+        futures.push_back(std::async(std::launch::async, [pair, msg]() {
+            Client client(grpc::CreateChannel("localhost:" + std::to_string(pair.second), grpc::InsecureChannelCredentials()));
+            client.SendPrePrepare(msg);
+        }));
+    }
+    for (auto& future : futures) {
+        future.get();
+    }
+}
+
+void PBFTH::MulticastAggregatedPrepare(const pbft::PrepareRequest& prepare, std::vector<std::string>& quorom) {
+    std::cout << "Multicasting aggregated prepare of sequence number " << prepare.sequence_number() << std::endl;
+    std::vector<std::future<void>> futures;
+
+    for (std::string replica : quorom) {
+
+
+        if (replica != prepare.replica_id()) {
+            futures.push_back(std::async(std::launch::async, [this, replica, prepare]() {
+                Client client(grpc::CreateChannel("localhost:" + std::to_string(CLIENT_PORT_MAPPINGS[replica]), grpc::InsecureChannelCredentials()));
+                client.SendPrepare(prepare);
+            }));
+        }
+        
+        
+    }
+    for (auto& future : futures) {
+        future.get();
+    }
+
+}
+
+void PBFTH::MulticastCommit(const pbft::CommitRequest& commit, std::vector<std::string>& quorom) {
+    std::cout << "Multicasting aggregated commit of sequence number " << commit.sequence_number() << std::endl;
+    std::vector<std::future<void>> futures;
+
+    for (std::string replica : quorom) {
+
+
+        if (replica != commit.replica_id()) {
+            futures.push_back(std::async(std::launch::async, [this, replica, commit]() {
+                Client client(grpc::CreateChannel("localhost:" + std::to_string(CLIENT_PORT_MAPPINGS[replica]), grpc::InsecureChannelCredentials()));
+                client.SendCommit(commit);
+            }));
+        }
+        
+        
+    }
+    for (auto& future : futures) {
+        future.get();
+    }
+
+}
+
+void Client::RespondToClient(const pbft::RespondRequest& request_response) {
+    google::protobuf::Empty empty;
+    grpc::ClientContext context;
+    grpc::Status status = stub_->Respond(&context, request_response, &empty);
+    if (!status.ok()) {
+        std::cerr << "Failed to respond to Client " << ": " << status.error_message() << std::endl;
+    } else {
+        std::cout << "Successfully responded to Client : Sequnce number is " << request_response.sequence_number() << std::endl;
+    }
+}
+
+void PBFTH::RespondToClient(const pbft::RespondRequest& request_response) {
+    Client client(grpc::CreateChannel("localhost:5050", grpc::InsecureChannelCredentials()));
+    client.RespondToClient(request_response);
+}
+
+void PBFTH::ProcessAggregatedPrepare(const pbft::PrepareRequest& prepare, Utils& utils_, std::string& replica_id_, int& current_view_, std::map<int, std::vector<unsigned char>>& digests_) {
+    bool all_signatures_valid = true;
+      for (const auto& sig : prepare.signatures()) {
+          bool is_valid = utils_.VerifySignature(
+              digests_[prepare.sequence_number()],
+              std::vector<unsigned char>(sig.signature().begin(), sig.signature().end()),
+              sig.replica_id()
+          );
+          if (!is_valid) {
+              all_signatures_valid = false;
+              std::cout << "aggregate signature fail of replica: " << sig.replica_id() << " digest is " << std::string(digests_[prepare.sequence_number()].begin(), digests_[prepare.sequence_number()].end()) << " signature is " << sig.signature()  << std::endl;
+              break;
+          }
+      }
+
+      if (!all_signatures_valid) {
+          std::cerr << "Invalid signature(s) in aggregated Prepare message!" << std::endl;
+          return;
+      }
+      
+
+      // If valid, send commit request to leader
+      pbft::CommitRequest commit_msg;
+      commit_msg.set_view_number(prepare.view_number());
+      commit_msg.set_sequence_number(prepare.sequence_number());
+      commit_msg.set_replica_id(replica_id_);
+      commit_msg.set_digest(prepare.digest());
+      
+      // Sign the commit message
+      std::vector<unsigned char> commit_signature = utils_.SignMessage(
+          std::vector<unsigned char>(prepare.digest().begin(), prepare.digest().end())
+      );
+      commit_msg.set_signature(commit_signature.data(), commit_signature.size());
+
+      // send commit to the leader.
+      auto it = CLIENT_PORT_MAPPINGS.begin();
+      std::advance(it, current_view_); 
+      if (it != CLIENT_PORT_MAPPINGS.end()){
+        Client client(grpc::CreateChannel("localhost:" + std::to_string(it->second), grpc::InsecureChannelCredentials()));
+        client.SendCommit(commit_msg);
+      }
+
+}

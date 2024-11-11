@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package pbft;
+
+import "google/protobuf/empty.proto";
+
+service PBFTService {
+    rpc SendRequest(Request) returns (Reply);
+    rpc PrePrepare(PrePrepareRequest) returns (google.protobuf.Empty); 
+    rpc Prepare(PrepareRequest) returns (google.protobuf.Empty);
+    rpc Commit(CommitRequest) returns (google.protobuf.Empty);
+    rpc Respond(RespondRequest) returns (google.protobuf.Empty);
+}
+
+message Request {
+    string client_id = 1;
+    string operation = 2;
+    int64 timestamp = 3;
+    string signature = 4;
+}
+
+message Signature {
+    string replica_id = 1;
+    bytes signature = 2;
+}
+
+message PrePrepareRequest {
+    int64 view_number = 1;
+    int64 sequence_number = 2;
+    Request request = 3;
+    bytes leader_signature = 4;
+    bytes digest = 5;
+    string replica_id = 6;
+}
+
+message PrepareRequest {
+    int64 view_number = 1;
+    int64 sequence_number = 2;
+    string replica_id = 3;
+    bytes signature = 4;
+    bool is_aggregated = 5;
+    repeated Signature signatures = 6;
+    bytes digest = 7;
+}
+
+message CommitRequest {
+    int64 view_number = 1;
+    int64 sequence_number = 2;
+    string replica_id = 3;
+    bytes signature = 4;
+    bool is_aggregated = 5;
+    repeated Signature signatures = 6;
+    bytes digest = 7;
+}
+
+message Reply {
+    string client_id = 1;
+    string result = 2;
+    int64 timestamp = 3;
+    int64 sequence_number = 4;
+}
+
+message RespondRequest {
+    int64 view_number = 1;
+    int64 sequence_number = 2;
+    string replica_id = 3;
+    string response_status = 4;
+}
