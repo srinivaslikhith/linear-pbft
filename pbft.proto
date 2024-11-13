@@ -3,17 +3,18 @@ syntax = "proto3";
 package pbft;
 
 import "google/protobuf/empty.proto";
-
 service PBFTService {
     rpc SendRequest(Request) returns (Reply);
     rpc PrePrepare(PrePrepareRequest) returns (google.protobuf.Empty); 
     rpc Prepare(PrepareRequest) returns (google.protobuf.Empty);
     rpc Commit(CommitRequest) returns (google.protobuf.Empty);
+    rpc ViewChange(ViewchangeRequest) returns (google.protobuf.Empty);
     rpc Respond(RespondRequest) returns (google.protobuf.Empty);
     rpc PrintStatus(StatusRequest) returns (StatusResponse);
     rpc PrintDB(google.protobuf.Empty) returns (DBResponse);
     rpc SetByzantine(google.protobuf.Empty) returns (google.protobuf.Empty);
     rpc SetInactive(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc Flush(google.protobuf.Empty) returns (google.protobuf.Empty);
 }
 
 message Request {
@@ -21,6 +22,7 @@ message Request {
     string operation = 2;
     int64 timestamp = 3;
     string signature = 4;
+    bool view_change = 5;
 }
 
 message Signature {
@@ -91,3 +93,18 @@ message DBResponse {
     int64 I = 9;
     int64 J = 10;
 }
+
+message PreparedState {
+    int64 sequence_number = 1; 
+    bytes digest = 3;
+}
+
+message ViewchangeRequest {
+    int64 current_view = 1;           
+    int64 new_view = 2;               
+    string replica_id = 3;  
+    repeated PreparedState prepared = 4; // List of prepared requests to carry over to the new view
+    bool is_aggregated = 5;
+    bool is_new_view = 6;
+}
+

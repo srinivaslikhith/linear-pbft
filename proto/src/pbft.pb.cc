@@ -151,6 +151,7 @@ inline constexpr Request::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         timestamp_{::int64_t{0}},
+        view_change_{false},
         _cached_size_{0} {}
 
 template <typename>
@@ -205,6 +206,34 @@ struct ReplyDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ReplyDefaultTypeInternal _Reply_default_instance_;
 
+inline constexpr PreparedState::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : digest_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        sequence_number_{::int64_t{0}},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR PreparedState::PreparedState(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct PreparedStateDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR PreparedStateDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~PreparedStateDefaultTypeInternal() {}
+  union {
+    PreparedState _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PreparedStateDefaultTypeInternal _PreparedState_default_instance_;
+
 inline constexpr DBResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : a_{::int64_t{0}},
@@ -238,6 +267,38 @@ struct DBResponseDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 DBResponseDefaultTypeInternal _DBResponse_default_instance_;
+
+inline constexpr ViewchangeRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : prepared_{},
+        replica_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        current_view_{::int64_t{0}},
+        new_view_{::int64_t{0}},
+        is_aggregated_{false},
+        is_new_view_{false},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR ViewchangeRequest::ViewchangeRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct ViewchangeRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR ViewchangeRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~ViewchangeRequestDefaultTypeInternal() {}
+  union {
+    ViewchangeRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ViewchangeRequestDefaultTypeInternal _ViewchangeRequest_default_instance_;
 
 inline constexpr PrepareRequest::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -368,6 +429,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::pbft::Request, _impl_.operation_),
         PROTOBUF_FIELD_OFFSET(::pbft::Request, _impl_.timestamp_),
         PROTOBUF_FIELD_OFFSET(::pbft::Request, _impl_.signature_),
+        PROTOBUF_FIELD_OFFSET(::pbft::Request, _impl_.view_change_),
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::pbft::Signature, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -488,20 +550,46 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::pbft::DBResponse, _impl_.h_),
         PROTOBUF_FIELD_OFFSET(::pbft::DBResponse, _impl_.i_),
         PROTOBUF_FIELD_OFFSET(::pbft::DBResponse, _impl_.j_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::pbft::PreparedState, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::pbft::PreparedState, _impl_.sequence_number_),
+        PROTOBUF_FIELD_OFFSET(::pbft::PreparedState, _impl_.digest_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _impl_.current_view_),
+        PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _impl_.new_view_),
+        PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _impl_.replica_id_),
+        PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _impl_.prepared_),
+        PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _impl_.is_aggregated_),
+        PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _impl_.is_new_view_),
 };
 
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, -1, -1, sizeof(::pbft::Request)},
-        {12, -1, -1, sizeof(::pbft::Signature)},
-        {22, 36, -1, sizeof(::pbft::PrePrepareRequest)},
-        {42, -1, -1, sizeof(::pbft::PrepareRequest)},
-        {57, -1, -1, sizeof(::pbft::CommitRequest)},
-        {72, -1, -1, sizeof(::pbft::Reply)},
-        {84, -1, -1, sizeof(::pbft::RespondRequest)},
-        {96, -1, -1, sizeof(::pbft::StatusRequest)},
-        {105, -1, -1, sizeof(::pbft::StatusResponse)},
-        {114, -1, -1, sizeof(::pbft::DBResponse)},
+        {13, -1, -1, sizeof(::pbft::Signature)},
+        {23, 37, -1, sizeof(::pbft::PrePrepareRequest)},
+        {43, -1, -1, sizeof(::pbft::PrepareRequest)},
+        {58, -1, -1, sizeof(::pbft::CommitRequest)},
+        {73, -1, -1, sizeof(::pbft::Reply)},
+        {85, -1, -1, sizeof(::pbft::RespondRequest)},
+        {97, -1, -1, sizeof(::pbft::StatusRequest)},
+        {106, -1, -1, sizeof(::pbft::StatusResponse)},
+        {115, -1, -1, sizeof(::pbft::DBResponse)},
+        {133, -1, -1, sizeof(::pbft::PreparedState)},
+        {143, -1, -1, sizeof(::pbft::ViewchangeRequest)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::pbft::_Request_default_instance_._instance,
@@ -514,51 +602,62 @@ static const ::_pb::Message* const file_default_instances[] = {
     &::pbft::_StatusRequest_default_instance_._instance,
     &::pbft::_StatusResponse_default_instance_._instance,
     &::pbft::_DBResponse_default_instance_._instance,
+    &::pbft::_PreparedState_default_instance_._instance,
+    &::pbft::_ViewchangeRequest_default_instance_._instance,
 };
 const char descriptor_table_protodef_pbft_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n\npbft.proto\022\004pbft\032\033google/protobuf/empt"
-    "y.proto\"U\n\007Request\022\021\n\tclient_id\030\001 \001(\t\022\021\n"
+    "y.proto\"j\n\007Request\022\021\n\tclient_id\030\001 \001(\t\022\021\n"
     "\toperation\030\002 \001(\t\022\021\n\ttimestamp\030\003 \001(\003\022\021\n\ts"
-    "ignature\030\004 \001(\t\"2\n\tSignature\022\022\n\nreplica_i"
-    "d\030\001 \001(\t\022\021\n\tsignature\030\002 \001(\014\"\237\001\n\021PrePrepar"
-    "eRequest\022\023\n\013view_number\030\001 \001(\003\022\027\n\017sequenc"
-    "e_number\030\002 \001(\003\022\036\n\007request\030\003 \001(\0132\r.pbft.R"
-    "equest\022\030\n\020leader_signature\030\004 \001(\014\022\016\n\006dige"
-    "st\030\005 \001(\014\022\022\n\nreplica_id\030\006 \001(\t\"\261\001\n\016Prepare"
+    "ignature\030\004 \001(\t\022\023\n\013view_change\030\005 \001(\010\"2\n\tS"
+    "ignature\022\022\n\nreplica_id\030\001 \001(\t\022\021\n\tsignatur"
+    "e\030\002 \001(\014\"\237\001\n\021PrePrepareRequest\022\023\n\013view_nu"
+    "mber\030\001 \001(\003\022\027\n\017sequence_number\030\002 \001(\003\022\036\n\007r"
+    "equest\030\003 \001(\0132\r.pbft.Request\022\030\n\020leader_si"
+    "gnature\030\004 \001(\014\022\016\n\006digest\030\005 \001(\014\022\022\n\nreplica"
+    "_id\030\006 \001(\t\"\261\001\n\016PrepareRequest\022\023\n\013view_num"
+    "ber\030\001 \001(\003\022\027\n\017sequence_number\030\002 \001(\003\022\022\n\nre"
+    "plica_id\030\003 \001(\t\022\021\n\tsignature\030\004 \001(\014\022\025\n\ris_"
+    "aggregated\030\005 \001(\010\022#\n\nsignatures\030\006 \003(\0132\017.p"
+    "bft.Signature\022\016\n\006digest\030\007 \001(\014\"\260\001\n\rCommit"
     "Request\022\023\n\013view_number\030\001 \001(\003\022\027\n\017sequence"
     "_number\030\002 \001(\003\022\022\n\nreplica_id\030\003 \001(\t\022\021\n\tsig"
     "nature\030\004 \001(\014\022\025\n\ris_aggregated\030\005 \001(\010\022#\n\ns"
     "ignatures\030\006 \003(\0132\017.pbft.Signature\022\016\n\006dige"
-    "st\030\007 \001(\014\"\260\001\n\rCommitRequest\022\023\n\013view_numbe"
-    "r\030\001 \001(\003\022\027\n\017sequence_number\030\002 \001(\003\022\022\n\nrepl"
-    "ica_id\030\003 \001(\t\022\021\n\tsignature\030\004 \001(\014\022\025\n\ris_ag"
-    "gregated\030\005 \001(\010\022#\n\nsignatures\030\006 \003(\0132\017.pbf"
-    "t.Signature\022\016\n\006digest\030\007 \001(\014\"V\n\005Reply\022\021\n\t"
-    "client_id\030\001 \001(\t\022\016\n\006result\030\002 \001(\t\022\021\n\ttimes"
-    "tamp\030\003 \001(\003\022\027\n\017sequence_number\030\004 \001(\003\"k\n\016R"
-    "espondRequest\022\023\n\013view_number\030\001 \001(\003\022\027\n\017se"
-    "quence_number\030\002 \001(\003\022\022\n\nreplica_id\030\003 \001(\t\022"
-    "\027\n\017response_status\030\004 \001(\t\"(\n\rStatusReques"
-    "t\022\027\n\017sequence_number\030\001 \001(\003\"%\n\016StatusResp"
-    "onse\022\023\n\013pbft_status\030\001 \001(\t\"z\n\nDBResponse\022"
-    "\t\n\001A\030\001 \001(\003\022\t\n\001B\030\002 \001(\003\022\t\n\001C\030\003 \001(\003\022\t\n\001D\030\004 "
-    "\001(\003\022\t\n\001E\030\005 \001(\003\022\t\n\001F\030\006 \001(\003\022\t\n\001G\030\007 \001(\003\022\t\n\001"
-    "H\030\010 \001(\003\022\t\n\001I\030\t \001(\003\022\t\n\001J\030\n \001(\0032\216\004\n\013PBFTSe"
-    "rvice\022)\n\013SendRequest\022\r.pbft.Request\032\013.pb"
-    "ft.Reply\022=\n\nPrePrepare\022\027.pbft.PrePrepare"
-    "Request\032\026.google.protobuf.Empty\0227\n\007Prepa"
-    "re\022\024.pbft.PrepareRequest\032\026.google.protob"
-    "uf.Empty\0225\n\006Commit\022\023.pbft.CommitRequest\032"
-    "\026.google.protobuf.Empty\0227\n\007Respond\022\024.pbf"
-    "t.RespondRequest\032\026.google.protobuf.Empty"
-    "\0228\n\013PrintStatus\022\023.pbft.StatusRequest\032\024.p"
-    "bft.StatusResponse\0223\n\007PrintDB\022\026.google.p"
-    "rotobuf.Empty\032\020.pbft.DBResponse\022>\n\014SetBy"
-    "zantine\022\026.google.protobuf.Empty\032\026.google"
-    ".protobuf.Empty\022=\n\013SetInactive\022\026.google."
-    "protobuf.Empty\032\026.google.protobuf.Emptyb\006"
-    "proto3"
+    "st\030\007 \001(\014\"V\n\005Reply\022\021\n\tclient_id\030\001 \001(\t\022\016\n\006"
+    "result\030\002 \001(\t\022\021\n\ttimestamp\030\003 \001(\003\022\027\n\017seque"
+    "nce_number\030\004 \001(\003\"k\n\016RespondRequest\022\023\n\013vi"
+    "ew_number\030\001 \001(\003\022\027\n\017sequence_number\030\002 \001(\003"
+    "\022\022\n\nreplica_id\030\003 \001(\t\022\027\n\017response_status\030"
+    "\004 \001(\t\"(\n\rStatusRequest\022\027\n\017sequence_numbe"
+    "r\030\001 \001(\003\"%\n\016StatusResponse\022\023\n\013pbft_status"
+    "\030\001 \001(\t\"z\n\nDBResponse\022\t\n\001A\030\001 \001(\003\022\t\n\001B\030\002 \001"
+    "(\003\022\t\n\001C\030\003 \001(\003\022\t\n\001D\030\004 \001(\003\022\t\n\001E\030\005 \001(\003\022\t\n\001F"
+    "\030\006 \001(\003\022\t\n\001G\030\007 \001(\003\022\t\n\001H\030\010 \001(\003\022\t\n\001I\030\t \001(\003\022"
+    "\t\n\001J\030\n \001(\003\"8\n\rPreparedState\022\027\n\017sequence_"
+    "number\030\001 \001(\003\022\016\n\006digest\030\003 \001(\014\"\242\001\n\021Viewcha"
+    "ngeRequest\022\024\n\014current_view\030\001 \001(\003\022\020\n\010new_"
+    "view\030\002 \001(\003\022\022\n\nreplica_id\030\003 \001(\t\022%\n\010prepar"
+    "ed\030\004 \003(\0132\023.pbft.PreparedState\022\025\n\ris_aggr"
+    "egated\030\005 \001(\010\022\023\n\013is_new_view\030\006 \001(\0102\206\005\n\013PB"
+    "FTService\022)\n\013SendRequest\022\r.pbft.Request\032"
+    "\013.pbft.Reply\022=\n\nPrePrepare\022\027.pbft.PrePre"
+    "pareRequest\032\026.google.protobuf.Empty\0227\n\007P"
+    "repare\022\024.pbft.PrepareRequest\032\026.google.pr"
+    "otobuf.Empty\0225\n\006Commit\022\023.pbft.CommitRequ"
+    "est\032\026.google.protobuf.Empty\022=\n\nViewChang"
+    "e\022\027.pbft.ViewchangeRequest\032\026.google.prot"
+    "obuf.Empty\0227\n\007Respond\022\024.pbft.RespondRequ"
+    "est\032\026.google.protobuf.Empty\0228\n\013PrintStat"
+    "us\022\023.pbft.StatusRequest\032\024.pbft.StatusRes"
+    "ponse\0223\n\007PrintDB\022\026.google.protobuf.Empty"
+    "\032\020.pbft.DBResponse\022>\n\014SetByzantine\022\026.goo"
+    "gle.protobuf.Empty\032\026.google.protobuf.Emp"
+    "ty\022=\n\013SetInactive\022\026.google.protobuf.Empt"
+    "y\032\026.google.protobuf.Empty\0227\n\005Flush\022\026.goo"
+    "gle.protobuf.Empty\032\026.google.protobuf.Emp"
+    "tyb\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_pbft_2eproto_deps[1] =
     {
@@ -568,13 +667,13 @@ static ::absl::once_flag descriptor_table_pbft_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_pbft_2eproto = {
     false,
     false,
-    1646,
+    2010,
     descriptor_table_protodef_pbft_2eproto,
     "pbft.proto",
     &descriptor_table_pbft_2eproto_once,
     descriptor_table_pbft_2eproto_deps,
     1,
-    10,
+    12,
     schemas,
     file_default_instances,
     TableStruct_pbft_2eproto::offsets,
@@ -618,7 +717,13 @@ Request::Request(
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  _impl_.timestamp_ = from._impl_.timestamp_;
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, timestamp_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, timestamp_),
+           offsetof(Impl_, view_change_) -
+               offsetof(Impl_, timestamp_) +
+               sizeof(Impl_::view_change_));
 
   // @@protoc_insertion_point(copy_constructor:pbft.Request)
 }
@@ -632,7 +737,12 @@ inline PROTOBUF_NDEBUG_INLINE Request::Impl_::Impl_(
 
 inline void Request::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
-  _impl_.timestamp_ = {};
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, timestamp_),
+           0,
+           offsetof(Impl_, view_change_) -
+               offsetof(Impl_, timestamp_) +
+               sizeof(Impl_::view_change_));
 }
 Request::~Request() {
   // @@protoc_insertion_point(destructor:pbft.Request)
@@ -676,15 +786,15 @@ const ::google::protobuf::MessageLite::ClassData* Request::GetClassData() const 
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<2, 4, 0, 48, 2> Request::_table_ = {
+const ::_pbi::TcParseTable<3, 5, 0, 48, 2> Request::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    4, 24,  // max_field_number, fast_idx_mask
+    5, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967280,  // skipmap
+    4294967264,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    4,  // num_field_entries
+    5,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     _class_data_.base(),
@@ -694,9 +804,7 @@ const ::_pbi::TcParseTable<2, 4, 0, 48, 2> Request::_table_ = {
     ::_pbi::TcParser::GetTable<::pbft::Request>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
   }, {{
-    // string signature = 4;
-    {::_pbi::TcParser::FastUS1,
-     {34, 63, 0, PROTOBUF_FIELD_OFFSET(Request, _impl_.signature_)}},
+    {::_pbi::TcParser::MiniParse, {}},
     // string client_id = 1;
     {::_pbi::TcParser::FastUS1,
      {10, 63, 0, PROTOBUF_FIELD_OFFSET(Request, _impl_.client_id_)}},
@@ -706,6 +814,14 @@ const ::_pbi::TcParseTable<2, 4, 0, 48, 2> Request::_table_ = {
     // int64 timestamp = 3;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(Request, _impl_.timestamp_), 63>(),
      {24, 63, 0, PROTOBUF_FIELD_OFFSET(Request, _impl_.timestamp_)}},
+    // string signature = 4;
+    {::_pbi::TcParser::FastUS1,
+     {34, 63, 0, PROTOBUF_FIELD_OFFSET(Request, _impl_.signature_)}},
+    // bool view_change = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(Request, _impl_.view_change_), 63>(),
+     {40, 63, 0, PROTOBUF_FIELD_OFFSET(Request, _impl_.view_change_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
   }}, {{
@@ -721,6 +837,9 @@ const ::_pbi::TcParseTable<2, 4, 0, 48, 2> Request::_table_ = {
     // string signature = 4;
     {PROTOBUF_FIELD_OFFSET(Request, _impl_.signature_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // bool view_change = 5;
+    {PROTOBUF_FIELD_OFFSET(Request, _impl_.view_change_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
   }},
   // no aux_entries
   {{
@@ -742,7 +861,9 @@ PROTOBUF_NOINLINE void Request::Clear() {
   _impl_.client_id_.ClearToEmpty();
   _impl_.operation_.ClearToEmpty();
   _impl_.signature_.ClearToEmpty();
-  _impl_.timestamp_ = ::int64_t{0};
+  ::memset(&_impl_.timestamp_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.view_change_) -
+      reinterpret_cast<char*>(&_impl_.timestamp_)) + sizeof(_impl_.view_change_));
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -792,6 +913,13 @@ PROTOBUF_NOINLINE void Request::Clear() {
             target = stream->WriteStringMaybeAliased(4, _s, target);
           }
 
+          // bool view_change = 5;
+          if (this_._internal_view_change() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                5, this_._internal_view_change(), target);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -837,6 +965,10 @@ PROTOBUF_NOINLINE void Request::Clear() {
               total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
                   this_._internal_timestamp());
             }
+            // bool view_change = 5;
+            if (this_._internal_view_change() != 0) {
+              total_size += 2;
+            }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
                                                      &this_._impl_._cached_size_);
@@ -862,6 +994,9 @@ void Request::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google:
   if (from._internal_timestamp() != 0) {
     _this->_impl_.timestamp_ = from._impl_.timestamp_;
   }
+  if (from._internal_view_change() != 0) {
+    _this->_impl_.view_change_ = from._impl_.view_change_;
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -881,7 +1016,12 @@ void Request::InternalSwap(Request* PROTOBUF_RESTRICT other) {
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.client_id_, &other->_impl_.client_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.operation_, &other->_impl_.operation_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.signature_, &other->_impl_.signature_, arena);
-        swap(_impl_.timestamp_, other->_impl_.timestamp_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(Request, _impl_.view_change_)
+      + sizeof(Request::_impl_.view_change_)
+      - PROTOBUF_FIELD_OFFSET(Request, _impl_.timestamp_)>(
+          reinterpret_cast<char*>(&_impl_.timestamp_),
+          reinterpret_cast<char*>(&other->_impl_.timestamp_));
 }
 
 ::google::protobuf::Metadata Request::GetMetadata() const {
@@ -3771,6 +3911,614 @@ void DBResponse::InternalSwap(DBResponse* PROTOBUF_RESTRICT other) {
 }
 
 ::google::protobuf::Metadata DBResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class PreparedState::_Internal {
+ public:
+};
+
+PreparedState::PreparedState(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:pbft.PreparedState)
+}
+inline PROTOBUF_NDEBUG_INLINE PreparedState::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::pbft::PreparedState& from_msg)
+      : digest_(arena, from.digest_),
+        _cached_size_{0} {}
+
+PreparedState::PreparedState(
+    ::google::protobuf::Arena* arena,
+    const PreparedState& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  PreparedState* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.sequence_number_ = from._impl_.sequence_number_;
+
+  // @@protoc_insertion_point(copy_constructor:pbft.PreparedState)
+}
+inline PROTOBUF_NDEBUG_INLINE PreparedState::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : digest_(arena),
+        _cached_size_{0} {}
+
+inline void PreparedState::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.sequence_number_ = {};
+}
+PreparedState::~PreparedState() {
+  // @@protoc_insertion_point(destructor:pbft.PreparedState)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  SharedDtor();
+}
+inline void PreparedState::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.digest_.Destroy();
+  _impl_.~Impl_();
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    PreparedState::_class_data_ = {
+        ::google::protobuf::Message::ClassData{
+            &_PreparedState_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &PreparedState::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::Message::GetDeleteImpl<PreparedState>(),
+            ::google::protobuf::Message::GetNewImpl<PreparedState>(),
+            ::google::protobuf::Message::GetClearImpl<PreparedState>(), &PreparedState::ByteSizeLong,
+                &PreparedState::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(PreparedState, _impl_._cached_size_),
+            false,
+        },
+        &PreparedState::kDescriptorMethods,
+        &descriptor_table_pbft_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* PreparedState::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 2, 0, 0, 2> PreparedState::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    3, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967290,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::pbft::PreparedState>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // int64 sequence_number = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PreparedState, _impl_.sequence_number_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(PreparedState, _impl_.sequence_number_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    // bytes digest = 3;
+    {::_pbi::TcParser::FastBS1,
+     {26, 63, 0, PROTOBUF_FIELD_OFFSET(PreparedState, _impl_.digest_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // int64 sequence_number = 1;
+    {PROTOBUF_FIELD_OFFSET(PreparedState, _impl_.sequence_number_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+    // bytes digest = 3;
+    {PROTOBUF_FIELD_OFFSET(PreparedState, _impl_.digest_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBytes | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void PreparedState::Clear() {
+// @@protoc_insertion_point(message_clear_start:pbft.PreparedState)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.digest_.ClearToEmpty();
+  _impl_.sequence_number_ = ::int64_t{0};
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* PreparedState::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const PreparedState& this_ = static_cast<const PreparedState&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* PreparedState::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const PreparedState& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:pbft.PreparedState)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // int64 sequence_number = 1;
+          if (this_._internal_sequence_number() != 0) {
+            target = ::google::protobuf::internal::WireFormatLite::
+                WriteInt64ToArrayWithField<1>(
+                    stream, this_._internal_sequence_number(), target);
+          }
+
+          // bytes digest = 3;
+          if (!this_._internal_digest().empty()) {
+            const std::string& _s = this_._internal_digest();
+            target = stream->WriteBytesMaybeAliased(3, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:pbft.PreparedState)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t PreparedState::ByteSizeLong(const MessageLite& base) {
+          const PreparedState& this_ = static_cast<const PreparedState&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t PreparedState::ByteSizeLong() const {
+          const PreparedState& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:pbft.PreparedState)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // bytes digest = 3;
+            if (!this_._internal_digest().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::BytesSize(
+                                              this_._internal_digest());
+            }
+            // int64 sequence_number = 1;
+            if (this_._internal_sequence_number() != 0) {
+              total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+                  this_._internal_sequence_number());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void PreparedState::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<PreparedState*>(&to_msg);
+  auto& from = static_cast<const PreparedState&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:pbft.PreparedState)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_digest().empty()) {
+    _this->_internal_set_digest(from._internal_digest());
+  }
+  if (from._internal_sequence_number() != 0) {
+    _this->_impl_.sequence_number_ = from._impl_.sequence_number_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void PreparedState::CopyFrom(const PreparedState& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:pbft.PreparedState)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void PreparedState::InternalSwap(PreparedState* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.digest_, &other->_impl_.digest_, arena);
+        swap(_impl_.sequence_number_, other->_impl_.sequence_number_);
+}
+
+::google::protobuf::Metadata PreparedState::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class ViewchangeRequest::_Internal {
+ public:
+};
+
+ViewchangeRequest::ViewchangeRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:pbft.ViewchangeRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE ViewchangeRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::pbft::ViewchangeRequest& from_msg)
+      : prepared_{visibility, arena, from.prepared_},
+        replica_id_(arena, from.replica_id_),
+        _cached_size_{0} {}
+
+ViewchangeRequest::ViewchangeRequest(
+    ::google::protobuf::Arena* arena,
+    const ViewchangeRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  ViewchangeRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, current_view_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, current_view_),
+           offsetof(Impl_, is_new_view_) -
+               offsetof(Impl_, current_view_) +
+               sizeof(Impl_::is_new_view_));
+
+  // @@protoc_insertion_point(copy_constructor:pbft.ViewchangeRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE ViewchangeRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : prepared_{visibility, arena},
+        replica_id_(arena),
+        _cached_size_{0} {}
+
+inline void ViewchangeRequest::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, current_view_),
+           0,
+           offsetof(Impl_, is_new_view_) -
+               offsetof(Impl_, current_view_) +
+               sizeof(Impl_::is_new_view_));
+}
+ViewchangeRequest::~ViewchangeRequest() {
+  // @@protoc_insertion_point(destructor:pbft.ViewchangeRequest)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  SharedDtor();
+}
+inline void ViewchangeRequest::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.replica_id_.Destroy();
+  _impl_.~Impl_();
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    ViewchangeRequest::_class_data_ = {
+        ::google::protobuf::Message::ClassData{
+            &_ViewchangeRequest_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &ViewchangeRequest::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::Message::GetDeleteImpl<ViewchangeRequest>(),
+            ::google::protobuf::Message::GetNewImpl<ViewchangeRequest>(),
+            ::google::protobuf::Message::GetClearImpl<ViewchangeRequest>(), &ViewchangeRequest::ByteSizeLong,
+                &ViewchangeRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_._cached_size_),
+            false,
+        },
+        &ViewchangeRequest::kDescriptorMethods,
+        &descriptor_table_pbft_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* ViewchangeRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 6, 1, 41, 2> ViewchangeRequest::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    6, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967232,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    6,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::pbft::ViewchangeRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // int64 current_view = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ViewchangeRequest, _impl_.current_view_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.current_view_)}},
+    // int64 new_view = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ViewchangeRequest, _impl_.new_view_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.new_view_)}},
+    // string replica_id = 3;
+    {::_pbi::TcParser::FastUS1,
+     {26, 63, 0, PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.replica_id_)}},
+    // repeated .pbft.PreparedState prepared = 4;
+    {::_pbi::TcParser::FastMtR1,
+     {34, 63, 0, PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.prepared_)}},
+    // bool is_aggregated = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(ViewchangeRequest, _impl_.is_aggregated_), 63>(),
+     {40, 63, 0, PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.is_aggregated_)}},
+    // bool is_new_view = 6;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(ViewchangeRequest, _impl_.is_new_view_), 63>(),
+     {48, 63, 0, PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.is_new_view_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // int64 current_view = 1;
+    {PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.current_view_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+    // int64 new_view = 2;
+    {PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.new_view_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+    // string replica_id = 3;
+    {PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.replica_id_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // repeated .pbft.PreparedState prepared = 4;
+    {PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.prepared_), 0, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+    // bool is_aggregated = 5;
+    {PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.is_aggregated_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // bool is_new_view = 6;
+    {PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.is_new_view_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::pbft::PreparedState>()},
+  }}, {{
+    "\26\0\0\12\0\0\0\0"
+    "pbft.ViewchangeRequest"
+    "replica_id"
+  }},
+};
+
+PROTOBUF_NOINLINE void ViewchangeRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:pbft.ViewchangeRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.prepared_.Clear();
+  _impl_.replica_id_.ClearToEmpty();
+  ::memset(&_impl_.current_view_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.is_new_view_) -
+      reinterpret_cast<char*>(&_impl_.current_view_)) + sizeof(_impl_.is_new_view_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* ViewchangeRequest::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const ViewchangeRequest& this_ = static_cast<const ViewchangeRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* ViewchangeRequest::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const ViewchangeRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:pbft.ViewchangeRequest)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // int64 current_view = 1;
+          if (this_._internal_current_view() != 0) {
+            target = ::google::protobuf::internal::WireFormatLite::
+                WriteInt64ToArrayWithField<1>(
+                    stream, this_._internal_current_view(), target);
+          }
+
+          // int64 new_view = 2;
+          if (this_._internal_new_view() != 0) {
+            target = ::google::protobuf::internal::WireFormatLite::
+                WriteInt64ToArrayWithField<2>(
+                    stream, this_._internal_new_view(), target);
+          }
+
+          // string replica_id = 3;
+          if (!this_._internal_replica_id().empty()) {
+            const std::string& _s = this_._internal_replica_id();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "pbft.ViewchangeRequest.replica_id");
+            target = stream->WriteStringMaybeAliased(3, _s, target);
+          }
+
+          // repeated .pbft.PreparedState prepared = 4;
+          for (unsigned i = 0, n = static_cast<unsigned>(
+                                   this_._internal_prepared_size());
+               i < n; i++) {
+            const auto& repfield = this_._internal_prepared().Get(i);
+            target =
+                ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                    4, repfield, repfield.GetCachedSize(),
+                    target, stream);
+          }
+
+          // bool is_aggregated = 5;
+          if (this_._internal_is_aggregated() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                5, this_._internal_is_aggregated(), target);
+          }
+
+          // bool is_new_view = 6;
+          if (this_._internal_is_new_view() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                6, this_._internal_is_new_view(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:pbft.ViewchangeRequest)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t ViewchangeRequest::ByteSizeLong(const MessageLite& base) {
+          const ViewchangeRequest& this_ = static_cast<const ViewchangeRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t ViewchangeRequest::ByteSizeLong() const {
+          const ViewchangeRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:pbft.ViewchangeRequest)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // repeated .pbft.PreparedState prepared = 4;
+             {
+              total_size += 1UL * this_._internal_prepared_size();
+              for (const auto& msg : this_._internal_prepared()) {
+                total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
+              }
+            }
+          }
+           {
+            // string replica_id = 3;
+            if (!this_._internal_replica_id().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_replica_id());
+            }
+            // int64 current_view = 1;
+            if (this_._internal_current_view() != 0) {
+              total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+                  this_._internal_current_view());
+            }
+            // int64 new_view = 2;
+            if (this_._internal_new_view() != 0) {
+              total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+                  this_._internal_new_view());
+            }
+            // bool is_aggregated = 5;
+            if (this_._internal_is_aggregated() != 0) {
+              total_size += 2;
+            }
+            // bool is_new_view = 6;
+            if (this_._internal_is_new_view() != 0) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void ViewchangeRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<ViewchangeRequest*>(&to_msg);
+  auto& from = static_cast<const ViewchangeRequest&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:pbft.ViewchangeRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  _this->_internal_mutable_prepared()->MergeFrom(
+      from._internal_prepared());
+  if (!from._internal_replica_id().empty()) {
+    _this->_internal_set_replica_id(from._internal_replica_id());
+  }
+  if (from._internal_current_view() != 0) {
+    _this->_impl_.current_view_ = from._impl_.current_view_;
+  }
+  if (from._internal_new_view() != 0) {
+    _this->_impl_.new_view_ = from._impl_.new_view_;
+  }
+  if (from._internal_is_aggregated() != 0) {
+    _this->_impl_.is_aggregated_ = from._impl_.is_aggregated_;
+  }
+  if (from._internal_is_new_view() != 0) {
+    _this->_impl_.is_new_view_ = from._impl_.is_new_view_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void ViewchangeRequest::CopyFrom(const ViewchangeRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:pbft.ViewchangeRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void ViewchangeRequest::InternalSwap(ViewchangeRequest* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  _impl_.prepared_.InternalSwap(&other->_impl_.prepared_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.replica_id_, &other->_impl_.replica_id_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.is_new_view_)
+      + sizeof(ViewchangeRequest::_impl_.is_new_view_)
+      - PROTOBUF_FIELD_OFFSET(ViewchangeRequest, _impl_.current_view_)>(
+          reinterpret_cast<char*>(&_impl_.current_view_),
+          reinterpret_cast<char*>(&other->_impl_.current_view_));
+}
+
+::google::protobuf::Metadata ViewchangeRequest::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // @@protoc_insertion_point(namespace_scope)

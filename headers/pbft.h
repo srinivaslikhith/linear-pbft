@@ -25,6 +25,11 @@ public:
         std::map<int, std::map<int, std::vector<unsigned char>>>& digests_,
         std::map<int, Status>& pbft_status_
     );
+    void MulticastNewView(int& new_view);
+    void SendAggregatedViewChange(int& next_view, std::map<int, std::string>& prepares);
+    void InitiateViewChange(std::atomic<int>& current_view_, std::map<int, Status>& pbft_status_, std::map<int, std::map<int, std::vector<unsigned char>>>& digests_);
+
+
 };
 
 

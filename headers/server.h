@@ -21,6 +21,7 @@ public:
     void SendPrepare(const pbft::PrepareRequest& prepare);
     void SendCommit(const pbft::CommitRequest& commit);
     void RespondToClient(const pbft::RespondRequest& request_response);
+    void SendViewChange(const pbft::ViewchangeRequest& request);
 
 private:
     std::unique_ptr<pbft::PBFTService::Stub> stub_;
@@ -39,6 +40,8 @@ public:
                          google::protobuf::Empty* empty) override;
     grpc::Status Commit(grpc::ServerContext* context, const pbft::CommitRequest* commit,
                         google::protobuf::Empty* empty) override;
+    grpc::Status ViewChange(grpc::ServerContext* context, const pbft::ViewchangeRequest* request,
+                        google::protobuf::Empty* empty) override;
     grpc::Status PrintStatus(grpc::ServerContext* context, const pbft::StatusRequest* request,
                         pbft::StatusResponse* response) override;
     grpc::Status SetByzantine(grpc::ServerContext* context, const google::protobuf::Empty* request,
@@ -47,6 +50,10 @@ public:
                         google::protobuf::Empty* response) override;
     grpc::Status PrintDB(grpc::ServerContext* context, const google::protobuf::Empty* request,
                         pbft::DBResponse* response) override;
+    grpc::Status Flush(grpc::ServerContext* context, const google::protobuf::Empty* request,
+                        google::protobuf::Empty* response) override;
+    
+    void reset();
 
 private:
     void HandlePrePrepare(const pbft::PrePrepareRequest& pre_prepare);
@@ -63,19 +70,25 @@ private:
     Database db_;
     Utils utils_;
 
-    std::mutex prepare_mutex_, commit_mutex_, pre_prepare_mutex_, request_mutex_;
+    std::mutex prepare_mutex_, commit_mutex_, pre_prepare_mutex_, request_mutex_, view_change_mutex_;
 
     std::map<int, int> prepare_counts_;
     std::map<int, int> commit_counts_;
+    std::map<int, int> view_change_counts_;
     std::map<int64_t, std::map<std::string, std::vector<unsigned char>>> prepare_signatures_;
     std::map<int64_t, std::map<std::string, std::vector<unsigned char>>> commit_signatures_;
     std::map<int, std::map<int, std::vector<unsigned char>>> digests_;
+    std::map<int, std::map<int, std::string>> viewchange_requests_;
     std::unordered_map<int64_t, std::vector<std::string>> replicas_in_quorom_;
+    std::unordered_map<int64_t, std::vector<std::string>> replicas_in_commit_quorom_;
     std::map<int, bool> waiting_for_prepares_;
+    std::map<int, bool> waiting_for_commits_;
+    std::map<int, bool> waiting_for_view_change_;
     std::map<int, std::string> requests_;
     std::set<int> executed_sequence_numbers_;
     std::map<int, bool> multicasted_aggregated_prepare_;
     std::map<int, bool> multicasted_aggregated_commit_;
+    std::map<int, bool> multicasted_aggregated_viewchange_;
     std::map<int, Status> pbft_status_;
 
     std::atomic<bool> is_byzantine_{false};

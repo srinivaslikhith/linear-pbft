@@ -35,3 +35,21 @@ Database::Database(const std::string& id) {
         {"J", 10}
     };
 }
+
+void Database::reset() {
+    // Reset balances to initial values
+    balances = {
+        {"A", 10},
+        {"B", 10},
+        {"C", 10},
+        {"D", 10},
+        {"E", 10},
+        {"F", 10},
+        {"G", 10},
+        {"H", 10},
+        {"I", 10},
+        {"J", 10}
+    };
+    transactionBlocks.clear();
+    datastore.clear();
+}

@@ -6,21 +6,59 @@
 
 Server::Server(const std::string& id)
     : replica_id_(id), current_view_(0), sequence_number_(0), utils_(id), db_(id) {}
+  
+
+void Server::reset() {
+    // Reset atomic variables
+    current_view_.store(0);
+    sequence_number_.store(0);
+    is_byzantine_.store(false);
+    is_inactive_.store(false);
+
+    // Reset maps and sets
+    prepare_counts_.clear();
+    commit_counts_.clear();
+    view_change_counts_.clear();
+    prepare_signatures_.clear();
+    commit_signatures_.clear();
+    digests_.clear();
+    viewchange_requests_.clear();
+    replicas_in_quorom_.clear();
+    replicas_in_commit_quorom_.clear();
+    waiting_for_prepares_.clear();
+    waiting_for_commits_.clear();
+    waiting_for_view_change_.clear();
+    requests_.clear();
+    executed_sequence_numbers_.clear();
+    multicasted_aggregated_prepare_.clear();
+    multicasted_aggregated_commit_.clear();
+    multicasted_aggregated_viewchange_.clear();
+    pbft_status_.clear();
+
+    db_.reset();
+}
 
 void Server::ExecuteTransaction(const std::string& sender, const std::string& receiver, int amount, const std::string& transaction_id) {
     Transaction txn = (transaction_id.empty()) 
                     ? Transaction(sender, receiver, amount) 
                     : Transaction(sender, receiver, amount, transaction_id);
     db_.transactionBlocks.push_back(txn);
-    db_.balances[sender] -= amount;
-    db_.balances[receiver] += amount;
+    if (db_.balances[sender] >= amount) {
+      db_.balances[sender] -= amount;
+      db_.balances[receiver] += amount;
+    }
 }
 
 // Handle client request and initiate PrePrepare phase
  
 grpc::Status Server::SendRequest(grpc::ServerContext* context, const pbft::Request* request,
                                  pbft::Reply* reply) {
-   std::lock_guard<std::mutex> guard(request_mutex_); 
+   std::lock_guard<std::mutex> guard(request_mutex_);
+   if (request->view_change()){
+    std::cout << "Received View change request from client: " << request->client_id() << std::endl;
+    pbft_.InitiateViewChange(current_view_, pbft_status_, digests_);
+    return grpc::Status::OK;
+   } 
    std::cout << "Received request from client: " << request->client_id() << std::endl;
 
     // Compute digest of the request using Utils
@@ -186,12 +224,13 @@ void Server::HandlePrepare(const pbft::PrepareRequest &prepare) {
 
                 // Access replicas_in_quorum_ without locking
                 std::vector<std::string> replicas_in_quorum = replicas_in_quorom_[prepare.sequence_number()];
-
-                pbft_.MulticastAggregatedPrepare(aggregated_prepare, replicas_in_quorum);
-
                 if (std::find(replicas_in_quorum.begin(), replicas_in_quorum.end(), replica_id_) != replicas_in_quorum.end()) {
+                  if(!is_byzantine_.load()){
                     pbft_.ProcessAggregatedPrepare(aggregated_prepare, utils_, replica_id_, current_view_, digests_, pbft_status_);
+                  }
+                    
                 }
+                pbft_.MulticastAggregatedPrepare(aggregated_prepare, replicas_in_quorum);
             }
         }
     } else {
@@ -204,7 +243,6 @@ void Server::HandlePrepare(const pbft::PrepareRequest &prepare) {
 // Handle Commit message from a replica
 grpc ::Status Server :: Commit(grpc::ServerContext *context, const pbft::CommitRequest *commit,
                                google::protobuf ::Empty *empty) {
-   std::lock_guard<std::mutex> guard(commit_mutex_);  
    HandleCommit(*commit);
 
    return grpc::Status::OK;
@@ -212,6 +250,7 @@ grpc ::Status Server :: Commit(grpc::ServerContext *context, const pbft::CommitR
 
 // Helper method to handle Commit phase logic
 void Server::HandleCommit(const pbft::CommitRequest &commit) {
+    std::unique_lock<std::mutex> lock(commit_mutex_);
     if (std::vector<unsigned char>(commit.digest().begin(), commit.digest().end()) != digests_[commit.view_number()][commit.sequence_number()]) {
         std::cout << "Invalid Digest Received in Commit" << std::endl;
         return;
@@ -222,18 +261,22 @@ void Server::HandleCommit(const pbft::CommitRequest &commit) {
         std::cout << "non aggregated commit from " << commit.replica_id() << " commit count now it is " << commit_counts_[commit.sequence_number()] << std::endl;
 
         commit_signatures_[commit.sequence_number()][commit.replica_id()] = std::vector<unsigned char>(commit.signature().begin(), commit.signature().end());
-
+        replicas_in_commit_quorom_[commit.sequence_number()].push_back(commit.replica_id());
         int commit_count = commit_counts_[commit.sequence_number()];
         int prepare_count = prepare_counts_[commit.sequence_number()];
 
-        if (commit_count == prepare_count) {
+        if (commit_count >= threshold_) {
             bool should_multicast = false;
-            if (!multicasted_aggregated_commit_[commit.sequence_number()]) {
+            if (!waiting_for_commits_[commit.sequence_number()] && !multicasted_aggregated_commit_[commit.sequence_number()]) {
                 multicasted_aggregated_commit_[commit.sequence_number()] = true;
+                waiting_for_commits_[commit.sequence_number()] = true;
                 should_multicast = true;
             }
 
             if (should_multicast) {
+                lock.unlock();
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                lock.lock();
                 std::cout << "commit threshold reached, initiating commit Multicast." << std::endl;
                 pbft::CommitRequest aggregated_commit;
                 aggregated_commit.set_view_number(commit.view_number());
@@ -248,13 +291,11 @@ void Server::HandleCommit(const pbft::CommitRequest &commit) {
                     sig->set_signature(signature.data(), signature.size());
                 }
 
-                std::vector<std::string> replicas_in_quorum = replicas_in_quorom_[commit.sequence_number()];
-
-                pbft_.MulticastCommit(aggregated_commit, replicas_in_quorum);
-
-                if (std::find(replicas_in_quorum.begin(), replicas_in_quorum.end(), replica_id_) != replicas_in_quorum.end()) {
-                    ProcessAggregatedCommit(aggregated_commit);
+                std::vector<std::string>& commit_quorom = replicas_in_commit_quorom_[commit.sequence_number()];
+                if (std::find(commit_quorom.begin(), commit_quorom.end(), replica_id_) != commit_quorom.end()) { // wasnt included in commit quorom as same thread.
+                      ProcessAggregatedCommit(aggregated_commit);
                 }
+                pbft_.MulticastCommit(aggregated_commit, commit_quorom);
             }
         }
     } else {
@@ -316,6 +357,54 @@ void Server::ProcessAggregatedCommit(const pbft::CommitRequest &commit) {
     }
 }
 
+grpc::Status Server::ViewChange(grpc::ServerContext* context, const pbft::ViewchangeRequest* request, google::protobuf::Empty* empty) {
+    std::cout << "Received View change request from replica " << request->replica_id() << "\n";
+    std::unique_lock<std::mutex> lock(view_change_mutex_);
+
+    if(request->is_new_view()){
+        current_view_ = request->new_view();
+        std::cout << "new_view message received; updated to " << current_view_ << std::endl;
+    }
+
+    if (!request->is_aggregated()) {
+        // Collect prepared states for the correct view number
+        for (const auto& prepared_state : request->prepared()) {
+            int sequence_number = prepared_state.sequence_number();
+
+            // Add the digest for this sequence number and view number
+            auto& replica_prepared_states = viewchange_requests_[current_view_][sequence_number];
+            replica_prepared_states = prepared_state.digest();
+        }
+
+        view_change_counts_[current_view_]++;
+        
+        bool should_cast = false;
+        if (view_change_counts_[current_view_] >= threshold_ && !waiting_for_view_change_[current_view_] && !multicasted_aggregated_viewchange_[current_view_]) {
+            multicasted_aggregated_viewchange_[current_view_] = true;
+            waiting_for_view_change_[current_view_] = true;
+            should_cast = true;
+        }
+
+        if (should_cast) {
+            lock.unlock();
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            lock.lock();
+
+            int next_view_leader = (current_view_ + 1) % 7;
+            pbft_.SendAggregatedViewChange(next_view_leader, viewchange_requests_[current_view_]);
+            waiting_for_view_change_[current_view_] = false;
+        }
+    }
+    else {
+      // is leader of new view, sends conformation
+      int new_view = (current_view_ + 1) % 7;
+      pbft_.MulticastNewView(new_view);
+      current_view_ = new_view;
+    }
+
+    return grpc::Status::OK;
+}
+
 grpc::Status Server::PrintStatus(grpc::ServerContext* context, const pbft::StatusRequest* request, pbft::StatusResponse* response ) {
   response->set_pbft_status(STATUS_TO_STRING[pbft_status_[request->sequence_number()]]);
   return grpc::Status::OK;
@@ -327,7 +416,14 @@ grpc::Status Server::SetByzantine(grpc::ServerContext* context, const google::pr
 }
 
 grpc::Status Server::SetInactive(grpc::ServerContext* context, const google::protobuf::Empty* empty, google::protobuf::Empty* rempty) {
+
   is_inactive_ = true;
+  return grpc::Status::OK;
+}
+
+grpc::Status Server::Flush(grpc::ServerContext* context, const google::protobuf::Empty* empty, google::protobuf::Empty* rempty) {
+  reset();
+  std::cout<< "------------Server Reset -------------\n";
   return grpc::Status::OK;
 }
 

@@ -32,5 +32,6 @@ struct Database{
     std::string server_id;
     mutable std::shared_mutex mutex;
     Database(const std::string& replica_id);
+    void reset();
 };
 #endif // DATABASE_H

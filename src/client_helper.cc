@@ -15,6 +15,21 @@ void MulticastRequest(std::string& client_id, std::string& operation, int64_t& t
 
 }
 
+void Client::Flush() {
+    received_replies_.clear();
+    replies_count_.clear();
+    grpc::ClientContext context;
+    google::protobuf::Empty empty1;
+    google::protobuf::Empty empty2;
+    grpc::Status status = stub_->Flush(&context, empty1, &empty2);
+
+    if (status.ok()) {
+        std::cout << "Reset Success" << std::endl;
+    }
+    else
+        std::cerr << "Failed to reset" <<std::endl;
+}
+
 void Client::setInactive(const std::string& server) {
     
     grpc::ClientContext context;
@@ -105,7 +120,16 @@ void CSV::CsvTxn(std::string& txn) {
         std::cout <<  "received f+1 replies for txn" << txn << ", sequence number: " << result << std::endl;
     }
     else {
-        std::cout << "f+1 replies not received, initiating request multicast" << std::endl;
+        std::cout << "f+1 replies not received, initiating view change multicast" << std::endl;
+        for (const auto& entry : CLIENT_PORT_MAPPINGS) {
+                    const std::string& serverName = entry.first;
+                    int port = entry.second;
+                    Client client(grpc::CreateChannel("localhost:" + std::to_string(port), grpc::InsecureChannelCredentials()));
+                    std::cout << "Server: " << serverName << std::endl;
+                    client.SendRequest(client_id, txn, timestamp, client_id, true);
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+
     }
 
 }
@@ -127,6 +151,14 @@ bool InteractiveMenu() {
 
         switch (choice) {
             case 1:
+                for (const auto& entry : CLIENT_PORT_MAPPINGS) {
+                    const std::string& serverName = entry.first;
+                    int port = entry.second;
+                    Client client(grpc::CreateChannel("localhost:" + std::to_string(port), grpc::InsecureChannelCredentials()));
+                    std::cout << "Server: " << serverName << std::endl;
+                    client.Flush();
+                    std::cout << "Flushed Entire System" << std::endl;
+                }
                 return true;
             case 2:
                 std::cout << "Exiting processing.\n";

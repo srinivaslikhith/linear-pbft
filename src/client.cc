@@ -11,12 +11,15 @@ bool Client::RepliesReceived(int64_t& sequenceNum) {
 }
 
 // Method to send a request to the primary replica (server)
-int64_t Client::SendRequest(const std::string& client_id, const std::string& operation, const int64_t& timestamp, const std::string& signature) {
+int64_t Client::SendRequest(const std::string& client_id, const std::string& operation, const int64_t& timestamp, const std::string& signature, bool view_change) {
     pbft::Request request;
     request.set_client_id(client_id);
     request.set_operation(operation);
     request.set_timestamp(timestamp);
     request.set_signature(signature);
+    if (view_change){
+        request.set_view_change(true);
+    }
 
     pbft::Reply reply;
     grpc::ClientContext context;

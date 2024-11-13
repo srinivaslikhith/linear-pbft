@@ -46,6 +46,18 @@ void Client::SendCommit(const pbft::CommitRequest& commit) {
 
 }
 
+void Client::SendViewChange(const pbft::ViewchangeRequest& request) {
+    google::protobuf::Empty empty;
+    grpc::ClientContext context;
+    grpc::Status status = stub_->ViewChange(&context, request, &empty);
+
+    if (!status.ok()) {
+        std::cerr << "Failed to View Change replica " << ": " << status.error_message() << std::endl;
+    } else {
+        std::cout << "sent view change" << std::endl;
+    }
+}
+
 void PBFTH::SendPrePrepareMessage(const pbft::PrePrepareRequest& msg) {
     std::cout << "Sending Pre-prepare with sequence number: " << msg.sequence_number() << std::endl;
     std::vector<std::future<void>> futures;
@@ -171,5 +183,78 @@ void PBFTH::ProcessAggregatedPrepare(
     if (it != CLIENT_PORT_MAPPINGS.end()) {
         Client client(grpc::CreateChannel("localhost:" + std::to_string(it->second), grpc::InsecureChannelCredentials()));
         client.SendCommit(commit_msg);
+    }
+}
+
+void PBFTH::InitiateViewChange(std::atomic<int>& current_view_, std::map<int, Status>& pbft_status_, std::map<int, std::map<int, std::vector<unsigned char>>>& digests_){
+    std::vector<std::future<void>> futures;
+    pbft::ViewchangeRequest request;
+    request.set_current_view(current_view_);
+    request.set_replica_id(REPLICA_ID);
+    for (const auto& status_pair : pbft_status_) {
+        const int sequence_number = status_pair.first;
+        const Status status = status_pair.second;
+
+        if (status == Status::PREPARED || status == Status::EXECUTED || status == Status::COMMITED) {
+            auto digests_iter = digests_.find(current_view_);
+            if (digests_iter != digests_.end()) {
+                auto digest_iter = digests_iter->second.find(sequence_number);
+                if (digest_iter != digests_iter->second.end()) {
+                    const auto& digest = digest_iter->second;
+
+                    pbft::PreparedState* prepared_state = request.add_prepared();
+                    prepared_state->set_sequence_number(sequence_number);
+                    prepared_state->set_digest(digest.data(), digest.size());
+                }
+            }
+        }
+    }
+
+
+    for (const auto& pair : CLIENT_PORT_MAPPINGS) {
+        futures.push_back(std::async(std::launch::async, [pair, &request]() {
+            Client client(grpc::CreateChannel("localhost:" + std::to_string(pair.second), grpc::InsecureChannelCredentials()));
+            client.SendViewChange(request);
+        }));
+    }
+    for (auto& future : futures) {
+        future.get();
+    }
+
+}
+
+void PBFTH::SendAggregatedViewChange(int& next_view, std::map<int, std::string>& prepares) {
+    auto it = CLIENT_PORT_MAPPINGS.begin();
+    std::advance(it, next_view); 
+    if (it != CLIENT_PORT_MAPPINGS.end()) {
+        Client client(grpc::CreateChannel("localhost:" + std::to_string(it->second), grpc::InsecureChannelCredentials()));
+        pbft::ViewchangeRequest request;
+        request.set_replica_id(REPLICA_ID);
+        for (const auto& [sequence_number, digest] : prepares) {
+            pbft::PreparedState* prepared_state = request.add_prepared();
+            prepared_state->set_sequence_number(sequence_number);
+            prepared_state->set_digest(digest);
+        }
+        request.set_is_aggregated(true);
+
+        client.SendViewChange(request);
+    }
+}
+
+void PBFTH::MulticastNewView(int& new_view) {
+    std::vector<std::future<void>> futures;
+    pbft::ViewchangeRequest request;
+    request.set_new_view(new_view);
+    request.set_is_new_view(true);
+    for (const auto& pair : CLIENT_PORT_MAPPINGS) {
+        if (pair.first != REPLICA_ID) {
+            futures.push_back(std::async(std::launch::async, [pair, &request]() {
+                Client client(grpc::CreateChannel("localhost:" + std::to_string(pair.second), grpc::InsecureChannelCredentials()));
+                client.SendViewChange(request);
+            }));
+        }
+    }
+    for (auto& future : futures) {
+        future.get();
     }
 }
