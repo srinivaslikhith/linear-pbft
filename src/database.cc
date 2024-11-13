@@ -23,12 +23,15 @@ Transaction::Transaction(const std::string& sender_name, const std::string& rece
 Database::Database(const std::string& id) {
     server_id = id;
     balances = {
-        {"S1", 10},
-        {"S2", 10},
-        {"S3", 10},
-        {"S4", 10},
-        {"S5", 10},
-        {"S6", 10},
-        {"S7", 10},
+        {"A", 10},
+        {"B", 10},
+        {"C", 10},
+        {"D", 10},
+        {"E", 10},
+        {"F", 10},
+        {"G", 10},
+        {"H", 10},
+        {"I", 10},
+        {"J", 10}
     };
 }

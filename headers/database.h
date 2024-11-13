@@ -8,6 +8,8 @@
 #include <set>
 #include <chrono>
 #include <map>
+#include <shared_mutex>
+
 struct Transaction{
     std::string sender;
     std::string receiver;
@@ -28,6 +30,7 @@ struct Database{
     std::list<Transaction> transactionBlocks;
     std::list<std::list<Transaction>> datastore;
     std::string server_id;
+    mutable std::shared_mutex mutex;
     Database(const std::string& replica_id);
 };
 #endif // DATABASE_H

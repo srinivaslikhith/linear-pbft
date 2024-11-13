@@ -14,3 +14,244 @@ void MulticastRequest(std::string& client_id, std::string& operation, int64_t& t
     }
 
 }
+
+void Client::setInactive(const std::string& server) {
+    
+    grpc::ClientContext context;
+    google::protobuf::Empty empty1;
+    google::protobuf::Empty empty2;
+    grpc::Status status = stub_->SetInactive(&context, empty1, &empty2);
+
+    if (status.ok()) {
+        std::cout << server << "is set Inactive" << std::endl;
+    }
+    else
+        std::cerr << "Failed to disconnect" <<std::endl;
+}
+
+void Client::setByzantine(const std::string& server) {
+    
+    grpc::ClientContext context;
+    google::protobuf::Empty empty1;
+    google::protobuf::Empty empty2;
+    grpc::Status status = stub_->SetByzantine(&context, empty1, &empty2);
+
+    if (status.ok()) {
+        std::cout << server << "is set Byzantine" << std::endl;
+    }
+    else
+        std::cerr << "Failed to set Byzantine" <<std::endl;
+}
+
+void CSV::CsvSetInactive(std::string& servers, std::vector<std::string>* activeServers) {
+    servers = std::regex_replace(servers, std::regex("\\["), "");
+    servers = std::regex_replace(servers, std::regex("\\]"), "");
+    std::cout<<"entered CsvSetInactive " << servers << std::endl;
+    std::istringstream iss(servers);
+    std::string server;
+    while (std::getline(iss >> std::ws, server, ',')) { //populate active servers
+        server = std::regex_replace(server, std::regex("^\\s+|\\s+$"), "");
+        activeServers->push_back(server);
+    }
+    for (const auto& entry : CLIENT_PORT_MAPPINGS) { //send connects and disconnects accordingly
+        
+        if (std::find(activeServers->begin(), activeServers->end(), entry.first) == activeServers->end()) {
+            Client connectionClient(grpc::CreateChannel("localhost:" + std::to_string(entry.second), grpc::InsecureChannelCredentials()));
+            connectionClient.setInactive(entry.first);
+        } 
+    }
+
+}
+
+void CSV::CsvSetByzantine(std::string& servers, std::vector<std::string>* byzantineServers) {
+    servers = std::regex_replace(servers, std::regex("\\["), "");
+    servers = std::regex_replace(servers, std::regex("\\]"), "");
+    std::cout<<"entered CsvSetByzantine " << servers << std::endl;
+    std::istringstream iss(servers);
+    std::string server;
+    while (std::getline(iss >> std::ws, server, ',')) { //populate active servers
+        server = std::regex_replace(server, std::regex("^\\s+|\\s+$"), "");
+        byzantineServers->push_back(server);
+    }
+    for (const auto& entry : CLIENT_PORT_MAPPINGS) { //send connects and disconnects accordingly
+        
+        if (std::find(byzantineServers->begin(), byzantineServers->end(), entry.first) != byzantineServers->end()) {
+            Client connectionClient(grpc::CreateChannel("localhost:" + std::to_string(entry.second), grpc::InsecureChannelCredentials()));
+            connectionClient.setByzantine(entry.first);
+        } 
+    }
+
+}
+
+void CSV::CsvTxn(std::string& txn) {
+    txn = std::regex_replace(txn, std::regex("\\("), "");
+    txn = std::regex_replace(txn, std::regex("\\)"), "");
+    txn = std::regex_replace(txn, std::regex(","), "");
+    txn = std::regex_replace(txn, std::regex("\\s+"), "");
+
+    int64_t timestamp = 
+        std :: chrono :: system_clock :: now().time_since_epoch() /
+        std :: chrono :: milliseconds(1);
+
+    std::string client_id = std::string(1, txn[0]);
+
+   // Send request and receive result from server
+    Client TransactionClient(grpc::CreateChannel("localhost:" + std::to_string(CLIENT_PORT_MAPPINGS.at("S1")), grpc::InsecureChannelCredentials()));
+    std::cout << "Just called send request for txn " << txn << std::endl;
+    int64_t result = TransactionClient.SendRequest(client_id, txn, timestamp, client_id);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    
+    if(TransactionClient.RepliesReceived(result)) {
+        std::cout <<  "received f+1 replies for txn" << txn << ", sequence number: " << result << std::endl;
+    }
+    else {
+        std::cout << "f+1 replies not received, initiating request multicast" << std::endl;
+    }
+
+}
+bool InteractiveMenu() {
+    int choice = 0;
+
+    while (true) {
+        std::cout << "Batch processed successfully.\n";
+        std::cout << "Choose an option:\n";
+        std::cout << "1. Continue to next batch\n";
+        std::cout << "2. Exit\n";
+        std::cout << "3. printLog\n";
+        std::cout << "4. printStatus\n";
+        std::cout << "5. printDB\n";
+        std::cout << "6. printView\n";
+        std::cout << "7. performance\n";
+        
+        std::cin >> choice;
+
+        switch (choice) {
+            case 1:
+                return true;
+            case 2:
+                std::cout << "Exiting processing.\n";
+                return false;
+            case 3:
+                std::cout << "Printing log...\n";
+                // Call a function to print log here
+                break;
+            case 4:
+                std::cout << "To Print Status enter the sequence number: ";
+                int seqNum;
+                std::cin >> seqNum;
+                for (const auto& entry : CLIENT_PORT_MAPPINGS) {
+                    const std::string& serverName = entry.first;
+                    int port = entry.second;
+                    Client client(grpc::CreateChannel("localhost:" + std::to_string(port), grpc::InsecureChannelCredentials()));
+                    std::cout << "Server: " << serverName << std::endl;
+                    std::string pbft_Status = client.PrintStatus(seqNum);
+                    std::cout << pbft_Status << std::endl;
+                }
+
+                // Call a function to print DB here
+                break;
+            case 5:
+                std::cout << "Printing datastore...\n";
+                for (const auto& entry : CLIENT_PORT_MAPPINGS) {
+                    const std::string& serverName = entry.first;
+                    int port = entry.second;
+                    Client client(grpc::CreateChannel("localhost:" + std::to_string(port), grpc::InsecureChannelCredentials()));
+                    std::cout << "Server: " << serverName << std::endl;
+                    std::string Datastore = client.PrintDB();
+                    std::cout << Datastore << std::endl;
+                }
+                break;
+            case 6:
+                std::cout << "Printing view...\n";
+                // Call a function to print view here
+                break;
+            case 7:
+                std::cout << "Printing performance...\n";
+                // Call a function to print performance here
+                break;
+            default:
+                std::cout << "Invalid option. Please choose between 1 and 7.\n";
+                break;
+        }
+    }
+}
+
+void CSV::ProcessCSV() {
+    std::ifstream file(filename);
+    std::string line;
+    std::vector<std::string> activeServers, byzantineServers;
+    std::unordered_map<std::string, std::vector<std::string>> client_transactions;
+
+    if (!file.is_open()) {
+        std::cerr << "Failed to open file: " << filename << std::endl;
+        return;
+    }
+
+    bool in_batch = false;
+
+    while (std::getline(file, line)) {
+        std::istringstream linestream(line);
+        std::string cell;
+        std::vector<std::string> cells;
+
+        // Split the line by double quotes to get individual cells
+        while (std::getline(linestream, cell, '"')) {
+            cells.push_back(cell);
+        }
+
+        if (cells.size() > 3) {
+            // Process transactions of the previous batch
+            if (in_batch) {
+                ProcessBatchTransactions(client_transactions);
+                client_transactions.clear();  // Clear after processing
+                if (!InteractiveMenu()) {
+                    return;
+                }
+            }
+
+            // Start a new batch and initialize active and byzantine servers
+            in_batch = true;
+            activeServers.clear();
+            byzantineServers.clear();
+            CsvSetInactive(cells[3], &activeServers);
+            CsvSetByzantine(cells[5], &byzantineServers);
+
+            // Add first transaction in this new batch
+            std::string client_id = std::string(1, cells[1][1]);
+            client_transactions[client_id].push_back(cells[1]);
+        } else if (in_batch && cells.size() <= 3) {
+            // Collect transactions by client ID for the current batch
+            std::string client_id = std::string(1, cells[1][1]);
+            client_transactions[client_id].push_back(cells[1]);
+            std::cout<<"added txn "<< cells[1] << " to batch.\n";
+        }
+    }
+
+    // Process any remaining transactions after the last batch
+    if (in_batch) {
+        ProcessBatchTransactions(client_transactions);
+        InteractiveMenu();
+    }
+}
+
+void CSV::ProcessBatchTransactions(std::unordered_map<std::string, std::vector<std::string>>& client_transactions) {
+    std::vector<std::thread> threads;
+
+    // Process all collected transactions concurrently
+    for (auto& pair : client_transactions) {
+        std::cout << "Client ID: " << pair.first << ", Transactions Count: " << pair.second.size() << std::endl;
+        threads.emplace_back([this, pair]() {
+            for (auto& txn : pair.second) {
+                std::string txn_copy = txn;
+                CsvTxn(txn_copy);
+            }
+        });
+    }
+
+    // Wait for all threads to finish
+    for (auto& thread : threads) {
+        if (thread.joinable()) {
+            thread.join();
+        }
+    }
+}

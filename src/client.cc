@@ -1,6 +1,4 @@
 #include "client.h"
-#include <iostream>
-#include <future>
 
 // Constructor: Initializes the gRPC stub using the provided channel
 Client::Client(std::shared_ptr<grpc::Channel> channel)
@@ -32,22 +30,73 @@ int64_t Client::SendRequest(const std::string& client_id, const std::string& ope
     }
 }
 
+std::string Client::PrintStatus(int& seqnum) {
+    pbft::StatusRequest request;
+    pbft::StatusResponse response;
+    grpc::ClientContext context;
+    request.set_sequence_number(seqnum);
+
+    grpc::Status status = stub_->PrintStatus(&context, request, &response);
+    if(status.ok()){
+        return response.pbft_status();
+    }
+    else{
+        std::cerr << "RPC failed: " << status.error_message() << std::endl;
+        return "Status Fetch Failed\n";
+    }
+
+}
+
+std::string Client::PrintDB() {
+    google::protobuf::Empty request;
+    grpc::ClientContext context;
+    pbft::DBResponse response;
+    grpc::Status status = stub_->PrintDB(&context, request, &response);
+
+    if (status.ok()) {
+        std::stringstream result;
+
+        
+        for (int i = 0; i < 10; ++i) {
+            std::string field_name = std::string(1, 'A' + i);  // 'A', 'B', ..., 'J'
+            auto field = response.GetDescriptor()->FindFieldByName(field_name);
+            
+            if (field) {
+                int64_t value = response.GetReflection()->GetInt64(response, field);
+                
+                if (!result.str().empty()) {
+                    result << " || ";  
+                }
+                result << field_name << ": " << value;
+            }
+        }
+
+        return result.str();
+    } else {
+        std::cerr << "RPC failed: " << status.error_message() << std::endl;
+        return "Status Fetch Failed\n";
+    }
+}
+
 // Method to handle receiving replies from replicas after execution
+
 grpc::Status Client::Respond(grpc::ServerContext* context, const pbft::RespondRequest* request, google::protobuf::Empty* empty) {
-    
-   std::cout << "Received response from replica for client: " << request->replica_id() << std::endl;
-   std::cout << "Result: " << request->response_status() << std::endl;
+    std::cout << "Received response from replica for client: " << request->replica_id() << std::endl;
+    std::cout << "Result: " << request->response_status() << std::endl;
 
-   if (request->response_status() == "executed") {
-       int sequence_number = request->sequence_number();  
-       if (replies_count_[sequence_number] >= 3) {
-           received_replies_.insert(sequence_number);
-       } else {
-           replies_count_[sequence_number]++;
-       }
-   }
+    if (request->response_status() == "executed") {
+        int sequence_number = request->sequence_number();
 
-   return grpc::Status::OK; 
+        {
+            if (replies_count_[sequence_number] >= 3) {
+                received_replies_.insert(sequence_number);
+            } else {
+                replies_count_[sequence_number]++;
+            }
+        }
+    }
+
+    return grpc::Status::OK;
 }
 
 // Method to start the gRPC server on the client side
@@ -78,49 +127,9 @@ int main(int argc, char** argv) {
        client.StartServer("0.0.0.0:5050"); 
    });
 
-   // Example operation details
-   std :: string operation = "AB1";
-   int64_t timestamp = 
-       std :: chrono :: system_clock :: now().time_since_epoch() /
-       std :: chrono :: milliseconds(1);
+   CSV csv;
+   csv.ProcessCSV();
 
-   // Placeholder signature 
-   std :: string signature = client_id;
-
-   // Send request and receive result from server
-    int64_t result = client.SendRequest(client_id,
-                                             operation,
-                                             timestamp,
-                                             signature);
-    std :: this_thread :: sleep_for(std :: chrono :: milliseconds(500));
-
-
-    if (client.RepliesReceived(result)) {
-
-               std :: cout << "Received f+1 replies for sequence number: "
-                           << result <<std ::endl;
-    }
-
-//    if (result != -1) {
-//        int64_t sequenceNum = result;
-//        while (true) {
-//            // Wait briefly before checking received replies
-//            std :: this_thread :: sleep_for(std :: chrono :: milliseconds(500));
-
-//            if (client.RepliesReceived(sequenceNum)) {
-
-//                std :: cout << "Received f+1 replies for sequence number: "
-//                            << sequenceNum <<std ::endl;
-//                break;
-
-//            } else { 
-//                // Multicast the request again if not enough replies are received
-//                MulticastRequest(client_id, operation, timestamp, signature); 
-//            }
-//        }
-//    }
-
-   server_thread.join();
 
    return 0;
 }

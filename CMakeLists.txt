@@ -6,7 +6,7 @@ find_package(gRPC REQUIRED)
 find_package(Protobuf REQUIRED)
 find_package(OpenSSL REQUIRED)
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Include directories for headers
@@ -34,4 +34,17 @@ target_link_libraries(server
     gRPC::grpc++ 
     OpenSSL::SSL 
     OpenSSL::Crypto
+)
+
+# Copy the CSV file to the build directory
+add_custom_command(TARGET client POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy
+    ${CMAKE_SOURCE_DIR}/files/transactions.csv
+    ${CMAKE_BINARY_DIR}/files/transactions.csv
+)
+
+add_custom_command(TARGET server POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy
+    ${CMAKE_SOURCE_DIR}/files/transactions.csv
+    ${CMAKE_BINARY_DIR}/files/transactions.csv
 )

@@ -9,6 +9,7 @@
 #include "utils.h"
 #include <future>
 #include <chrono>
+#include <shared_mutex>
 
 class PBFTH {
 public:
@@ -16,7 +17,14 @@ public:
     void MulticastAggregatedPrepare(const pbft::PrepareRequest& prepare, std::vector<std::string>& quorom);
     void MulticastCommit(const pbft::CommitRequest& commit, std::vector<std::string>& quorom);
     void RespondToClient(const pbft::RespondRequest& response_request);
-    void ProcessAggregatedPrepare(const pbft::PrepareRequest& prepare, Utils& utils_, std::string& replica_id_, int& current_view_, std::map<int, std::vector<unsigned char>>& digests_);
+    void ProcessAggregatedPrepare(
+        const pbft::PrepareRequest& prepare,
+        Utils& utils_,
+        std::string& replica_id_,
+        std::atomic<int>& current_view_,
+        std::map<int, std::map<int, std::vector<unsigned char>>>& digests_,
+        std::map<int, Status>& pbft_status_
+    );
 };
 
 

@@ -27,6 +27,10 @@ static const char* PBFTService_method_names[] = {
   "/pbft.PBFTService/Prepare",
   "/pbft.PBFTService/Commit",
   "/pbft.PBFTService/Respond",
+  "/pbft.PBFTService/PrintStatus",
+  "/pbft.PBFTService/PrintDB",
+  "/pbft.PBFTService/SetByzantine",
+  "/pbft.PBFTService/SetInactive",
 };
 
 std::unique_ptr< PBFTService::Stub> PBFTService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -41,6 +45,10 @@ PBFTService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channe
   , rpcmethod_Prepare_(PBFTService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_Commit_(PBFTService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_Respond_(PBFTService_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PrintStatus_(PBFTService_method_names[5], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PrintDB_(PBFTService_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SetByzantine_(PBFTService_method_names[7], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SetInactive_(PBFTService_method_names[8], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status PBFTService::Stub::SendRequest(::grpc::ClientContext* context, const ::pbft::Request& request, ::pbft::Reply* response) {
@@ -158,6 +166,98 @@ void PBFTService::Stub::async::Respond(::grpc::ClientContext* context, const ::p
   return result;
 }
 
+::grpc::Status PBFTService::Stub::PrintStatus(::grpc::ClientContext* context, const ::pbft::StatusRequest& request, ::pbft::StatusResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::pbft::StatusRequest, ::pbft::StatusResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_PrintStatus_, context, request, response);
+}
+
+void PBFTService::Stub::async::PrintStatus(::grpc::ClientContext* context, const ::pbft::StatusRequest* request, ::pbft::StatusResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::pbft::StatusRequest, ::pbft::StatusResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrintStatus_, context, request, response, std::move(f));
+}
+
+void PBFTService::Stub::async::PrintStatus(::grpc::ClientContext* context, const ::pbft::StatusRequest* request, ::pbft::StatusResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrintStatus_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::pbft::StatusResponse>* PBFTService::Stub::PrepareAsyncPrintStatusRaw(::grpc::ClientContext* context, const ::pbft::StatusRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::pbft::StatusResponse, ::pbft::StatusRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_PrintStatus_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::pbft::StatusResponse>* PBFTService::Stub::AsyncPrintStatusRaw(::grpc::ClientContext* context, const ::pbft::StatusRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncPrintStatusRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status PBFTService::Stub::PrintDB(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::pbft::DBResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::google::protobuf::Empty, ::pbft::DBResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_PrintDB_, context, request, response);
+}
+
+void PBFTService::Stub::async::PrintDB(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::pbft::DBResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::google::protobuf::Empty, ::pbft::DBResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrintDB_, context, request, response, std::move(f));
+}
+
+void PBFTService::Stub::async::PrintDB(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::pbft::DBResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrintDB_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::pbft::DBResponse>* PBFTService::Stub::PrepareAsyncPrintDBRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::pbft::DBResponse, ::google::protobuf::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_PrintDB_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::pbft::DBResponse>* PBFTService::Stub::AsyncPrintDBRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncPrintDBRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status PBFTService::Stub::SetByzantine(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::google::protobuf::Empty* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::google::protobuf::Empty, ::google::protobuf::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SetByzantine_, context, request, response);
+}
+
+void PBFTService::Stub::async::SetByzantine(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::google::protobuf::Empty, ::google::protobuf::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetByzantine_, context, request, response, std::move(f));
+}
+
+void PBFTService::Stub::async::SetByzantine(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetByzantine_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::google::protobuf::Empty>* PBFTService::Stub::PrepareAsyncSetByzantineRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::google::protobuf::Empty, ::google::protobuf::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SetByzantine_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::google::protobuf::Empty>* PBFTService::Stub::AsyncSetByzantineRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncSetByzantineRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status PBFTService::Stub::SetInactive(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::google::protobuf::Empty* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::google::protobuf::Empty, ::google::protobuf::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SetInactive_, context, request, response);
+}
+
+void PBFTService::Stub::async::SetInactive(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::google::protobuf::Empty, ::google::protobuf::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetInactive_, context, request, response, std::move(f));
+}
+
+void PBFTService::Stub::async::SetInactive(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_SetInactive_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::google::protobuf::Empty>* PBFTService::Stub::PrepareAsyncSetInactiveRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::google::protobuf::Empty, ::google::protobuf::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_SetInactive_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::google::protobuf::Empty>* PBFTService::Stub::AsyncSetInactiveRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncSetInactiveRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 PBFTService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       PBFTService_method_names[0],
@@ -209,6 +309,46 @@ PBFTService::Service::Service() {
              ::google::protobuf::Empty* resp) {
                return service->Respond(ctx, req, resp);
              }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      PBFTService_method_names[5],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< PBFTService::Service, ::pbft::StatusRequest, ::pbft::StatusResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](PBFTService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::pbft::StatusRequest* req,
+             ::pbft::StatusResponse* resp) {
+               return service->PrintStatus(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      PBFTService_method_names[6],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< PBFTService::Service, ::google::protobuf::Empty, ::pbft::DBResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](PBFTService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::google::protobuf::Empty* req,
+             ::pbft::DBResponse* resp) {
+               return service->PrintDB(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      PBFTService_method_names[7],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< PBFTService::Service, ::google::protobuf::Empty, ::google::protobuf::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](PBFTService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::google::protobuf::Empty* req,
+             ::google::protobuf::Empty* resp) {
+               return service->SetByzantine(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      PBFTService_method_names[8],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< PBFTService::Service, ::google::protobuf::Empty, ::google::protobuf::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](PBFTService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::google::protobuf::Empty* req,
+             ::google::protobuf::Empty* resp) {
+               return service->SetInactive(ctx, req, resp);
+             }, this)));
 }
 
 PBFTService::Service::~Service() {
@@ -243,6 +383,34 @@ PBFTService::Service::~Service() {
 }
 
 ::grpc::Status PBFTService::Service::Respond(::grpc::ServerContext* context, const ::pbft::RespondRequest* request, ::google::protobuf::Empty* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status PBFTService::Service::PrintStatus(::grpc::ServerContext* context, const ::pbft::StatusRequest* request, ::pbft::StatusResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status PBFTService::Service::PrintDB(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::pbft::DBResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status PBFTService::Service::SetByzantine(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status PBFTService::Service::SetInactive(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response) {
   (void) context;
   (void) request;
   (void) response;

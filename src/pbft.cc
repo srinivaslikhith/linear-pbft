@@ -72,6 +72,7 @@ void PBFTH::MulticastAggregatedPrepare(const pbft::PrepareRequest& prepare, std:
             futures.push_back(std::async(std::launch::async, [this, replica, prepare]() {
                 Client client(grpc::CreateChannel("localhost:" + std::to_string(CLIENT_PORT_MAPPINGS[replica]), grpc::InsecureChannelCredentials()));
                 client.SendPrepare(prepare);
+                std::cout << "Multicasted aggregated prepare of sequnce number" << prepare.sequence_number() << "to " << replica << std::endl;
             }));
         }
         
@@ -121,46 +122,54 @@ void PBFTH::RespondToClient(const pbft::RespondRequest& request_response) {
     client.RespondToClient(request_response);
 }
 
-void PBFTH::ProcessAggregatedPrepare(const pbft::PrepareRequest& prepare, Utils& utils_, std::string& replica_id_, int& current_view_, std::map<int, std::vector<unsigned char>>& digests_) {
+void PBFTH::ProcessAggregatedPrepare(
+    const pbft::PrepareRequest& prepare,
+    Utils& utils_,
+    std::string& replica_id_,
+    std::atomic<int>& current_view_,
+    std::map<int, std::map<int, std::vector<unsigned char>>>& digests_,
+    std::map<int, Status>& pbft_status_
+) {
     bool all_signatures_valid = true;
-      for (const auto& sig : prepare.signatures()) {
-          bool is_valid = utils_.VerifySignature(
-              digests_[prepare.sequence_number()],
-              std::vector<unsigned char>(sig.signature().begin(), sig.signature().end()),
-              sig.replica_id()
-          );
-          if (!is_valid) {
-              all_signatures_valid = false;
-              std::cout << "aggregate signature fail of replica: " << sig.replica_id() << " digest is " << std::string(digests_[prepare.sequence_number()].begin(), digests_[prepare.sequence_number()].end()) << " signature is " << sig.signature()  << std::endl;
-              break;
-          }
-      }
+    for (const auto& sig : prepare.signatures()) {
+        bool is_valid = utils_.VerifySignature(
+            digests_[prepare.view_number()][prepare.sequence_number()],
+            std::vector<unsigned char>(sig.signature().begin(), sig.signature().end()),
+            sig.replica_id()
+        );
+        if (!is_valid) {
+            all_signatures_valid = false;
+            break;
+        }
+    }
 
-      if (!all_signatures_valid) {
-          std::cerr << "Invalid signature(s) in aggregated Prepare message!" << std::endl;
-          return;
-      }
-      
+    if (!all_signatures_valid) {
+        std::cerr << "Invalid signature(s) in aggregated Prepare message!" << std::endl;
+        return;
+    }
 
-      // If valid, send commit request to leader
-      pbft::CommitRequest commit_msg;
-      commit_msg.set_view_number(prepare.view_number());
-      commit_msg.set_sequence_number(prepare.sequence_number());
-      commit_msg.set_replica_id(replica_id_);
-      commit_msg.set_digest(prepare.digest());
-      
-      // Sign the commit message
-      std::vector<unsigned char> commit_signature = utils_.SignMessage(
-          std::vector<unsigned char>(prepare.digest().begin(), prepare.digest().end())
-      );
-      commit_msg.set_signature(commit_signature.data(), commit_signature.size());
+    if (pbft_status_[prepare.sequence_number()] == Status::PREPREPARED) {
+        pbft_status_[prepare.sequence_number()] = Status::PREPARED;
+    }
 
-      // send commit to the leader.
-      auto it = CLIENT_PORT_MAPPINGS.begin();
-      std::advance(it, current_view_); 
-      if (it != CLIENT_PORT_MAPPINGS.end()){
+    // If valid, send commit request to leader
+    pbft::CommitRequest commit_msg;
+    commit_msg.set_view_number(prepare.view_number());
+    commit_msg.set_sequence_number(prepare.sequence_number());
+    commit_msg.set_replica_id(replica_id_);
+    commit_msg.set_digest(prepare.digest());
+    
+    // Sign the commit message
+    std::vector<unsigned char> commit_signature = utils_.SignMessage(
+        std::vector<unsigned char>(prepare.digest().begin(), prepare.digest().end())
+    );
+    commit_msg.set_signature(commit_signature.data(), commit_signature.size());
+
+    // send commit to the leader.
+    auto it = CLIENT_PORT_MAPPINGS.begin();
+    std::advance(it, current_view_.load()); 
+    if (it != CLIENT_PORT_MAPPINGS.end()) {
         Client client(grpc::CreateChannel("localhost:" + std::to_string(it->second), grpc::InsecureChannelCredentials()));
         client.SendCommit(commit_msg);
-      }
-
+    }
 }

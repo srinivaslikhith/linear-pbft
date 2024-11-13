@@ -10,6 +10,10 @@ service PBFTService {
     rpc Prepare(PrepareRequest) returns (google.protobuf.Empty);
     rpc Commit(CommitRequest) returns (google.protobuf.Empty);
     rpc Respond(RespondRequest) returns (google.protobuf.Empty);
+    rpc PrintStatus(StatusRequest) returns (StatusResponse);
+    rpc PrintDB(google.protobuf.Empty) returns (DBResponse);
+    rpc SetByzantine(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc SetInactive(google.protobuf.Empty) returns (google.protobuf.Empty);
 }
 
 message Request {
@@ -65,4 +69,25 @@ message RespondRequest {
     int64 sequence_number = 2;
     string replica_id = 3;
     string response_status = 4;
+}
+
+message StatusRequest {
+    int64 sequence_number = 1;
+}
+
+message StatusResponse {
+    string pbft_status = 1;
+}
+
+message DBResponse {
+    int64 A = 1;
+    int64 B = 2;
+    int64 C = 3;
+    int64 D = 4;
+    int64 E = 5;
+    int64 F = 6;
+    int64 G = 7;
+    int64 H = 8;
+    int64 I = 9;
+    int64 J = 10;
 }

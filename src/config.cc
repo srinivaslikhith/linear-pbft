@@ -11,3 +11,11 @@ std::map<std::string, int> CLIENT_PORT_MAPPINGS = {
     {"S6", 8005},
     {"S7", 8006}
 };
+std::map<Status, std::string> STATUS_TO_STRING = {
+    {Status::PREPREPARED, "Pre-Prepared"},
+    {Status::PREPARED, "Prepared"},
+    {Status::COMMITED, "Commited"},
+    {Status::EXECUTED, "Executed"}
+};
+std::set<int> received_replies_;
+std::map<int, int> replies_count_;

@@ -2,16 +2,18 @@
 #define SERVER_H
 
 #include <set>
-
 #include <grpcpp/grpcpp.h>
 #include "pbft.grpc.pb.h"
-#include "utils.h"  // Include the Utils class
+#include "utils.h"
 #include "database.h"
 #include "pbft.h"
 #include <mutex>
+#include <atomic>
 #include <algorithm>
 #include <csignal>
 #include <cstdio>
+#include <shared_mutex>
+
 class Client {
 public:
     Client(std::shared_ptr<grpc::Channel> channel);
@@ -24,8 +26,6 @@ private:
     std::unique_ptr<pbft::PBFTService::Stub> stub_;
 };
 
-
-
 class Server : public pbft::PBFTService::Service {
 public:
     Server(const std::string& id);
@@ -33,44 +33,53 @@ public:
     // gRPC service methods
     grpc::Status SendRequest(grpc::ServerContext* context, const pbft::Request* request,
                              pbft::Reply* reply) override;
-
     grpc::Status PrePrepare(grpc::ServerContext* context, const pbft::PrePrepareRequest* pre_prepare,
                             google::protobuf::Empty* empty) override;
-
     grpc::Status Prepare(grpc::ServerContext* context, const pbft::PrepareRequest* prepare,
                          google::protobuf::Empty* empty) override;
-
     grpc::Status Commit(grpc::ServerContext* context, const pbft::CommitRequest* commit,
                         google::protobuf::Empty* empty) override;
-    
-    // Helper methods for PBFT phases
+    grpc::Status PrintStatus(grpc::ServerContext* context, const pbft::StatusRequest* request,
+                        pbft::StatusResponse* response) override;
+    grpc::Status SetByzantine(grpc::ServerContext* context, const google::protobuf::Empty* request,
+                        google::protobuf::Empty* response) override;
+    grpc::Status SetInactive(grpc::ServerContext* context, const google::protobuf::Empty* request,
+                        google::protobuf::Empty* response) override;
+    grpc::Status PrintDB(grpc::ServerContext* context, const google::protobuf::Empty* request,
+                        pbft::DBResponse* response) override;
+
+private:
     void HandlePrePrepare(const pbft::PrePrepareRequest& pre_prepare);
     void HandlePrepare(const pbft::PrepareRequest& prepare);
     void HandleCommit(const pbft::CommitRequest& commit);
     void ExecuteTransaction(const std::string& sender, const std::string& receiver, int amount, const std::string& transaction_id = "");
     void ProcessAggregatedCommit(const pbft::CommitRequest &commit);
 
-private:
     std::string replica_id_;
     PBFTH pbft_;
     int threshold_ = 5;
-    int current_view_ = 0;
-    int sequence_number_;
+    std::atomic<int> current_view_{0};
+    std::atomic<int> sequence_number_{0};
     Database db_;
     Utils utils_;
+
+    std::mutex prepare_mutex_, commit_mutex_, pre_prepare_mutex_, request_mutex_;
+
     std::map<int, int> prepare_counts_;
     std::map<int, int> commit_counts_;
     std::map<int64_t, std::map<std::string, std::vector<unsigned char>>> prepare_signatures_;
     std::map<int64_t, std::map<std::string, std::vector<unsigned char>>> commit_signatures_;
-    std::map<int, std::vector<unsigned char>> digests_;
+    std::map<int, std::map<int, std::vector<unsigned char>>> digests_;
     std::unordered_map<int64_t, std::vector<std::string>> replicas_in_quorom_;
     std::map<int, bool> waiting_for_prepares_;
     std::map<int, std::string> requests_;
     std::set<int> executed_sequence_numbers_;
     std::map<int, bool> multicasted_aggregated_prepare_;
     std::map<int, bool> multicasted_aggregated_commit_;
-    std::mutex prepare_mutex_;
-    std::mutex commit_mutex_;
+    std::map<int, Status> pbft_status_;
+
+    std::atomic<bool> is_byzantine_{false};
+    std::atomic<bool> is_inactive_{false};
 };
 
 static void signalHandler(int signum) {
