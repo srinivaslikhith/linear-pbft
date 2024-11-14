@@ -15,7 +15,8 @@ std::map<Status, std::string> STATUS_TO_STRING = {
     {Status::PREPREPARED, "Pre-Prepared"},
     {Status::PREPARED, "Prepared"},
     {Status::COMMITED, "Commited"},
-    {Status::EXECUTED, "Executed"}
+    {Status::EXECUTED, "Executed"},
+    {Status::OFFLINE, "Offline"}
 };
 std::set<int> received_replies_;
 std::map<int, int> replies_count_;
