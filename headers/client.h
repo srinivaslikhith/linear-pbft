@@ -27,11 +27,13 @@ public:
     int64_t SendRequest(const std::string& client_id, const std::string& operation, const int64_t& timestamp, const std::string& signature, bool view_change = false);
     std::string PrintStatus(int& seqNum);
     std::string PrintDB();
+    std::string PrintLog();
     grpc::Status Respond(grpc::ServerContext* context, const pbft::RespondRequest* request, google::protobuf::Empty* empty) override;
     void StartServer(const std::string& address);
     bool RepliesReceived(int64_t& sequenceNum);
     void setInactive(const std::string& server);
     void setByzantine(const std::string& server);
+    void Latency();
     void Flush();
 
 private:

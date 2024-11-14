@@ -50,6 +50,39 @@ std::string Client::PrintStatus(int& seqnum) {
 
 }
 
+std::string Client::PrintLog() {
+    google::protobuf::Empty request;
+    grpc::ClientContext context;
+    pbft::LogResponse response;
+    
+    grpc::Status status = stub_->PrintLog(&context, request, &response);
+    
+    if (status.ok()) {
+        return response.log();
+    } else {
+        std::cerr << "RPC failed: " << status.error_message() << std::endl;
+        return "Failed to get log";
+    }
+}
+
+void Client::Latency() {
+    pbft:: LatencyRequest request;
+    pbft:: LatencyResponse response;
+    grpc::ClientContext context;
+    grpc::Status status = stub_->Latency(&context, request, &response);
+    if (status.ok()) {
+        std::cout << "Latency: " << response.latency() << std::endl;
+        std::string latency_str = response.latency();
+        latency_str.erase(latency_str.find(" ms."));
+        float latency_value = std::stof(latency_str);
+        float throughput = 1.000f / latency_value;
+        std::cout << "Throughput: " << throughput * 1000 << " Txns/second." << std::endl;
+    }
+    else {
+        std::cout << "Latency: Error fetching latency" << std::endl;
+    }
+}
+
 std::string Client::PrintDB() {
     google::protobuf::Empty request;
     grpc::ClientContext context;

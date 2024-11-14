@@ -199,8 +199,8 @@ bool CSV::InteractiveMenu() {
         std::cout << "3. printLog\n";
         std::cout << "4. printStatus\n";
         std::cout << "5. printDB\n";
-        std::cout << "6. printView\n";
-        std::cout << "7. performance\n";
+        std::cout << "6. performance\n";
+        std::cout << "7. printView\n";
         
         std::cin >> choice;
 
@@ -221,6 +221,15 @@ bool CSV::InteractiveMenu() {
             case 3:
                 std::cout << "Printing log...\n";
                 // Call a function to print log here
+                for (const auto& entry : CLIENT_PORT_MAPPINGS) {
+                    const std::string& serverName = entry.first;
+                    int port = entry.second;
+                    Client client(grpc::CreateChannel("localhost:" + std::to_string(port), grpc::InsecureChannelCredentials()));
+                    std::cout << "Server: " << serverName << std::endl;
+                    std::string log = client.PrintLog();
+                    std::cout << log << std::endl;
+                }
+                
                 break;
             case 4:
                 std::cout << "To Print Status enter the sequence number: ";
@@ -249,12 +258,20 @@ bool CSV::InteractiveMenu() {
                 }
                 break;
             case 6:
-                std::cout << "Printing view...\n";
+                std::cout << "Printing performance...\n";
                 // Call a function to print view here
+                for (const auto& entry : CLIENT_PORT_MAPPINGS) {
+                    const std::string& serverName = entry.first;
+                    int port = entry.second;
+                    Client client(grpc::CreateChannel("localhost:" + std::to_string(port), grpc::InsecureChannelCredentials()));
+                    std::cout << "Server: " << serverName << std::endl;
+                    client.Latency();
+                }
                 break;
             case 7:
-                std::cout << "Printing performance...\n";
+                std::cout << "Printing View...\n";
                 // Call a function to print performance here
+
                 break;
             default:
                 std::cout << "Invalid option. Please choose between 1 and 7.\n";

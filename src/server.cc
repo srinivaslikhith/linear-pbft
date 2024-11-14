@@ -36,14 +36,17 @@ void Server::reset() {
     multicasted_aggregated_viewchange_.clear();
     pbft_status_.clear();
     pending_requests_.clear();
+    request_times_.clear();
 
     db_.reset();
 }
 
-void Server::ExecuteTransaction(const std::string& sender, const std::string& receiver, int amount, const std::string& transaction_id) {
+void Server::ExecuteTransaction(const std::string& sender, const std::string& receiver, int amount, const std::string& transaction_id, int64_t sequence_number) {
     Transaction txn = (transaction_id.empty()) 
                     ? Transaction(sender, receiver, amount) 
                     : Transaction(sender, receiver, amount, transaction_id);
+    txn.setCommitTime();
+    txn.start_time = request_times_[sequence_number];
     db_.transactionBlocks.push_back(txn);
     if (db_.balances[sender] >= amount) {
       db_.balances[sender] -= amount;
@@ -57,7 +60,6 @@ grpc::Status Server::HandleRequest(const pbft::Request* request, pbft::Reply* re
     std::vector<unsigned char> digest = utils_.ComputeDigest(request->client_id() + request->operation() + std::to_string(request->timestamp()));
 
     int64_t current_sequence = sequence_number_.fetch_add(1);
-
     // Create PrePrepare message
     pbft::PrePrepareRequest pre_prepare_msg;
     pre_prepare_msg.set_view_number(current_view_.load());
@@ -147,7 +149,7 @@ void Server::HandlePrePrepare(const pbft::PrePrepareRequest &pre_prepare) {
         std::cerr << "Invalid signature in Pre-prepare message!" << std::endl;
         return;
     }
-
+    request_times_[pre_prepare.sequence_number()] = pre_prepare.request().timestamp();
     // Update the pbft status without locks
 
     pbft_status_[pre_prepare.sequence_number()] = Status::PREPREPARED;
@@ -360,7 +362,7 @@ void Server::ProcessAggregatedCommit(const pbft::CommitRequest &commit) {
   
     if (execution_pass) {
 
-      ExecuteTransaction(operation.substr(0,1), operation.substr(1,1), std::stoi(operation.substr(2)));
+      ExecuteTransaction(operation.substr(0,1), operation.substr(1,1), std::stoi(operation.substr(2)), "", commit.sequence_number());
       executed_sequence_numbers_.insert(commit.sequence_number());
       pbft_status_[commit.sequence_number()] = Status::EXECUTED;
 
@@ -478,6 +480,65 @@ grpc::Status Server::PrintDB(grpc::ServerContext* context, const google::protobu
     }
     return grpc::Status::OK;
 }
+
+grpc::Status Server::PrintLog(grpc::ServerContext* context, const google::protobuf::Empty* request, pbft::LogResponse* response) {
+    std::stringstream log;
+    
+    // Iterate through all sequence numbers
+    std::set<int> all_sequences;
+    for (const auto& pair : pbft_status_) {
+        all_sequences.insert(pair.first);
+    }
+    for (const auto& pair : requests_) {
+        all_sequences.insert(pair.first);
+    }
+
+    for (int seq : all_sequences) {
+        log << "Sequence " << seq << ": ";
+        
+        // Get status if exists
+        if (pbft_status_.find(seq) != pbft_status_.end()) {
+            log << STATUS_TO_STRING[pbft_status_[seq]];
+        } else {
+            log << "NO_STATUS";
+        }
+        
+        log << " || ";
+        
+        // Get request if exists
+        if (requests_.find(seq) != requests_.end()) {
+            log << requests_[seq];
+        } else {
+            log << "NO_REQUEST";
+        }
+        
+        log << "\n";
+    }
+
+    response->set_log(log.str());
+    return grpc::Status::OK;
+}
+
+grpc::Status Server::Latency(grpc::ServerContext* context, const pbft::LatencyRequest* request, pbft::LatencyResponse* response) {
+  long long txn_count = 0;
+  long long latencySum = 0;
+
+  for(auto& txn : db_.transactionBlocks) {
+    auto duration_in_ms = (txn.commit_time.time_since_epoch() / std::chrono::milliseconds(1)) - txn.start_time;
+    latencySum += duration_in_ms;
+    txn_count++;
+  }
+  if (txn_count != 0) {
+      float avg_latency = static_cast<float>(latencySum) / txn_count;
+      std::ostringstream oss;
+      oss << std::fixed << std::setprecision(3) << avg_latency; // Set precision to 3
+      response->set_latency(oss.str() + " ms.");
+  } else {
+      response->set_latency("0.000 ms.");
+  }
+  return grpc::Status::OK;
+}
+
                       
 void RunServer(const std::string& server_address, const std::string& replica_id) {
     Server service(replica_id);

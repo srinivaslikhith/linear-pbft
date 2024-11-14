@@ -20,6 +20,7 @@
 #include "google/protobuf/io/coded_stream.h"
 #include "google/protobuf/arena.h"
 #include "google/protobuf/arenastring.h"
+#include "google/protobuf/generated_message_bases.h"
 #include "google/protobuf/generated_message_tctable_decl.h"
 #include "google/protobuf/generated_message_util.h"
 #include "google/protobuf/metadata_lite.h"
@@ -57,6 +58,15 @@ extern CommitRequestDefaultTypeInternal _CommitRequest_default_instance_;
 class DBResponse;
 struct DBResponseDefaultTypeInternal;
 extern DBResponseDefaultTypeInternal _DBResponse_default_instance_;
+class LatencyRequest;
+struct LatencyRequestDefaultTypeInternal;
+extern LatencyRequestDefaultTypeInternal _LatencyRequest_default_instance_;
+class LatencyResponse;
+struct LatencyResponseDefaultTypeInternal;
+extern LatencyResponseDefaultTypeInternal _LatencyResponse_default_instance_;
+class LogResponse;
+struct LogResponseDefaultTypeInternal;
+extern LogResponseDefaultTypeInternal _LogResponse_default_instance_;
 class PrePrepareRequest;
 struct PrePrepareRequestDefaultTypeInternal;
 extern PrePrepareRequestDefaultTypeInternal _PrePrepareRequest_default_instance_;
@@ -1622,6 +1632,537 @@ class PreparedState final : public ::google::protobuf::Message
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
+  friend struct ::TableStruct_pbft_2eproto;
+};
+// -------------------------------------------------------------------
+
+class LogResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:pbft.LogResponse) */ {
+ public:
+  inline LogResponse() : LogResponse(nullptr) {}
+  ~LogResponse() PROTOBUF_FINAL;
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR LogResponse(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline LogResponse(const LogResponse& from) : LogResponse(nullptr, from) {}
+  inline LogResponse(LogResponse&& from) noexcept
+      : LogResponse(nullptr, std::move(from)) {}
+  inline LogResponse& operator=(const LogResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline LogResponse& operator=(LogResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+#ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+#endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const LogResponse& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const LogResponse* internal_default_instance() {
+    return reinterpret_cast<const LogResponse*>(
+        &_LogResponse_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 12;
+  friend void swap(LogResponse& a, LogResponse& b) { a.Swap(&b); }
+  inline void Swap(LogResponse* other) {
+    if (other == this) return;
+#ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr && GetArena() == other->GetArena()) {
+#else   // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+#endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(LogResponse* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  LogResponse* New(::google::protobuf::Arena* arena = nullptr) const PROTOBUF_FINAL {
+    return ::google::protobuf::Message::DefaultConstruct<LogResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const LogResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const LogResponse& from) { LogResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  void SharedDtor();
+  void InternalSwap(LogResponse* other);
+ private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() { return "pbft.LogResponse"; }
+
+ protected:
+  explicit LogResponse(::google::protobuf::Arena* arena);
+  LogResponse(::google::protobuf::Arena* arena, const LogResponse& from);
+  LogResponse(::google::protobuf::Arena* arena, LogResponse&& from) noexcept
+      : LogResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::Message::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static const ::google::protobuf::Message::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kLogFieldNumber = 1,
+  };
+  // string log = 1;
+  void clear_log() ;
+  const std::string& log() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_log(Arg_&& arg, Args_... args);
+  std::string* mutable_log();
+  PROTOBUF_NODISCARD std::string* release_log();
+  void set_allocated_log(std::string* value);
+
+  private:
+  const std::string& _internal_log() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_log(
+      const std::string& value);
+  std::string* _internal_mutable_log();
+
+  public:
+  // @@protoc_insertion_point(class_scope:pbft.LogResponse)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 1, 0,
+      28, 2>
+      _table_;
+
+  static constexpr const void* _raw_default_instance_ =
+      &_LogResponse_default_instance_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const LogResponse& from_msg);
+    ::google::protobuf::internal::ArenaStringPtr log_;
+    mutable ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_pbft_2eproto;
+};
+// -------------------------------------------------------------------
+
+class LatencyResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:pbft.LatencyResponse) */ {
+ public:
+  inline LatencyResponse() : LatencyResponse(nullptr) {}
+  ~LatencyResponse() PROTOBUF_FINAL;
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR LatencyResponse(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline LatencyResponse(const LatencyResponse& from) : LatencyResponse(nullptr, from) {}
+  inline LatencyResponse(LatencyResponse&& from) noexcept
+      : LatencyResponse(nullptr, std::move(from)) {}
+  inline LatencyResponse& operator=(const LatencyResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline LatencyResponse& operator=(LatencyResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+#ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+#endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const LatencyResponse& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const LatencyResponse* internal_default_instance() {
+    return reinterpret_cast<const LatencyResponse*>(
+        &_LatencyResponse_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 14;
+  friend void swap(LatencyResponse& a, LatencyResponse& b) { a.Swap(&b); }
+  inline void Swap(LatencyResponse* other) {
+    if (other == this) return;
+#ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr && GetArena() == other->GetArena()) {
+#else   // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+#endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(LatencyResponse* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  LatencyResponse* New(::google::protobuf::Arena* arena = nullptr) const PROTOBUF_FINAL {
+    return ::google::protobuf::Message::DefaultConstruct<LatencyResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const LatencyResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const LatencyResponse& from) { LatencyResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  void SharedDtor();
+  void InternalSwap(LatencyResponse* other);
+ private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() { return "pbft.LatencyResponse"; }
+
+ protected:
+  explicit LatencyResponse(::google::protobuf::Arena* arena);
+  LatencyResponse(::google::protobuf::Arena* arena, const LatencyResponse& from);
+  LatencyResponse(::google::protobuf::Arena* arena, LatencyResponse&& from) noexcept
+      : LatencyResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::Message::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static const ::google::protobuf::Message::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kLatencyFieldNumber = 1,
+  };
+  // string latency = 1;
+  void clear_latency() ;
+  const std::string& latency() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_latency(Arg_&& arg, Args_... args);
+  std::string* mutable_latency();
+  PROTOBUF_NODISCARD std::string* release_latency();
+  void set_allocated_latency(std::string* value);
+
+  private:
+  const std::string& _internal_latency() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_latency(
+      const std::string& value);
+  std::string* _internal_mutable_latency();
+
+  public:
+  // @@protoc_insertion_point(class_scope:pbft.LatencyResponse)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 1, 0,
+      36, 2>
+      _table_;
+
+  static constexpr const void* _raw_default_instance_ =
+      &_LatencyResponse_default_instance_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const LatencyResponse& from_msg);
+    ::google::protobuf::internal::ArenaStringPtr latency_;
+    mutable ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_pbft_2eproto;
+};
+// -------------------------------------------------------------------
+
+class LatencyRequest final : public ::google::protobuf::internal::ZeroFieldsBase
+/* @@protoc_insertion_point(class_definition:pbft.LatencyRequest) */ {
+ public:
+  inline LatencyRequest() : LatencyRequest(nullptr) {}
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR LatencyRequest(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline LatencyRequest(const LatencyRequest& from) : LatencyRequest(nullptr, from) {}
+  inline LatencyRequest(LatencyRequest&& from) noexcept
+      : LatencyRequest(nullptr, std::move(from)) {}
+  inline LatencyRequest& operator=(const LatencyRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline LatencyRequest& operator=(LatencyRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+#ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+#endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const LatencyRequest& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const LatencyRequest* internal_default_instance() {
+    return reinterpret_cast<const LatencyRequest*>(
+        &_LatencyRequest_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 13;
+  friend void swap(LatencyRequest& a, LatencyRequest& b) { a.Swap(&b); }
+  inline void Swap(LatencyRequest* other) {
+    if (other == this) return;
+#ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr && GetArena() == other->GetArena()) {
+#else   // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+#endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(LatencyRequest* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  LatencyRequest* New(::google::protobuf::Arena* arena = nullptr) const PROTOBUF_FINAL {
+    return ::google::protobuf::internal::ZeroFieldsBase::DefaultConstruct<LatencyRequest>(arena);
+  }
+  using ::google::protobuf::internal::ZeroFieldsBase::CopyFrom;
+  inline void CopyFrom(const LatencyRequest& from) {
+    ::google::protobuf::internal::ZeroFieldsBase::CopyImpl(*this, from);
+  }
+  using ::google::protobuf::internal::ZeroFieldsBase::MergeFrom;
+  void MergeFrom(const LatencyRequest& from) {
+    ::google::protobuf::internal::ZeroFieldsBase::MergeImpl(*this, from);
+  }
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+ private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() { return "pbft.LatencyRequest"; }
+
+ protected:
+  explicit LatencyRequest(::google::protobuf::Arena* arena);
+  LatencyRequest(::google::protobuf::Arena* arena, const LatencyRequest& from);
+  LatencyRequest(::google::protobuf::Arena* arena, LatencyRequest&& from) noexcept
+      : LatencyRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ZeroFieldsBase::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static const ::google::protobuf::internal::ZeroFieldsBase::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  // @@protoc_insertion_point(class_scope:pbft.LatencyRequest)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 0, 0,
+      0, 2>
+      _table_;
+
+  static constexpr const void* _raw_default_instance_ =
+      &_LatencyRequest_default_instance_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const LatencyRequest& from_msg);
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
   friend struct ::TableStruct_pbft_2eproto;
 };
 // -------------------------------------------------------------------
@@ -5035,6 +5576,118 @@ inline bool ViewchangeRequest::_internal_is_new_view() const {
 inline void ViewchangeRequest::_internal_set_is_new_view(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_new_view_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// LogResponse
+
+// string log = 1;
+inline void LogResponse::clear_log() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.log_.ClearToEmpty();
+}
+inline const std::string& LogResponse::log() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:pbft.LogResponse.log)
+  return _internal_log();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void LogResponse::set_log(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.log_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:pbft.LogResponse.log)
+}
+inline std::string* LogResponse::mutable_log() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_log();
+  // @@protoc_insertion_point(field_mutable:pbft.LogResponse.log)
+  return _s;
+}
+inline const std::string& LogResponse::_internal_log() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.log_.Get();
+}
+inline void LogResponse::_internal_set_log(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.log_.Set(value, GetArena());
+}
+inline std::string* LogResponse::_internal_mutable_log() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.log_.Mutable( GetArena());
+}
+inline std::string* LogResponse::release_log() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:pbft.LogResponse.log)
+  return _impl_.log_.Release();
+}
+inline void LogResponse::set_allocated_log(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.log_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.log_.IsDefault()) {
+          _impl_.log_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:pbft.LogResponse.log)
+}
+
+// -------------------------------------------------------------------
+
+// LatencyRequest
+
+// -------------------------------------------------------------------
+
+// LatencyResponse
+
+// string latency = 1;
+inline void LatencyResponse::clear_latency() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.latency_.ClearToEmpty();
+}
+inline const std::string& LatencyResponse::latency() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:pbft.LatencyResponse.latency)
+  return _internal_latency();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void LatencyResponse::set_latency(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.latency_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:pbft.LatencyResponse.latency)
+}
+inline std::string* LatencyResponse::mutable_latency() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_latency();
+  // @@protoc_insertion_point(field_mutable:pbft.LatencyResponse.latency)
+  return _s;
+}
+inline const std::string& LatencyResponse::_internal_latency() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.latency_.Get();
+}
+inline void LatencyResponse::_internal_set_latency(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.latency_.Set(value, GetArena());
+}
+inline std::string* LatencyResponse::_internal_mutable_latency() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.latency_.Mutable( GetArena());
+}
+inline std::string* LatencyResponse::release_latency() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:pbft.LatencyResponse.latency)
+  return _impl_.latency_.Release();
+}
+inline void LatencyResponse::set_allocated_latency(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.latency_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.latency_.IsDefault()) {
+          _impl_.latency_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:pbft.LatencyResponse.latency)
 }
 
 #ifdef __GNUC__

@@ -13,6 +13,9 @@
 #include <csignal>
 #include <cstdio>
 #include <shared_mutex>
+#include <iostream>
+#include <iomanip>
+#include <sstream>
 
 class Client {
 public:
@@ -52,6 +55,10 @@ public:
                         pbft::DBResponse* response) override;
     grpc::Status Flush(grpc::ServerContext* context, const google::protobuf::Empty* request,
                         google::protobuf::Empty* response) override;
+    grpc::Status PrintLog(grpc::ServerContext* context, const google::protobuf::Empty* request,
+                        pbft::LogResponse* response) override;
+    grpc::Status Latency(grpc::ServerContext* context, const pbft::LatencyRequest* request,
+                         pbft::LatencyResponse* response) override;
     
     void reset();
 
@@ -59,7 +66,7 @@ private:
     void HandlePrePrepare(const pbft::PrePrepareRequest& pre_prepare);
     void HandlePrepare(const pbft::PrepareRequest& prepare);
     void HandleCommit(const pbft::CommitRequest& commit);
-    void ExecuteTransaction(const std::string& sender, const std::string& receiver, int amount, const std::string& transaction_id = "");
+    void ExecuteTransaction(const std::string& sender, const std::string& receiver, int amount, const std::string& transaction_id = "", int64_t sequence_number=0);
     void ProcessAggregatedCommit(const pbft::CommitRequest &commit);
     grpc::Status HandleRequest(const pbft::Request* request, pbft::Reply* reply);
 
@@ -93,6 +100,7 @@ private:
     std::map<int, bool> multicasted_aggregated_viewchange_;
     std::map<int, Status> pbft_status_;
     std::map<int64_t, pbft::Request> pending_requests_;
+    std::map<int64_t, int64_t> request_times_;
 
     std::atomic<bool> is_byzantine_{false};
     std::atomic<bool> is_inactive_{false};

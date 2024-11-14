@@ -15,6 +15,8 @@ service PBFTService {
     rpc SetByzantine(google.protobuf.Empty) returns (google.protobuf.Empty);
     rpc SetInactive(google.protobuf.Empty) returns (google.protobuf.Empty);
     rpc Flush(google.protobuf.Empty) returns (google.protobuf.Empty);
+    rpc PrintLog(google.protobuf.Empty) returns (LogResponse);
+    rpc Latency (LatencyRequest) returns (LatencyResponse);
 }
 
 message Request {
@@ -108,3 +110,14 @@ message ViewchangeRequest {
     bool is_new_view = 6;
 }
 
+message LogResponse{
+    string log = 1;
+}
+
+message LatencyRequest {
+
+}
+
+message LatencyResponse {
+    string latency = 1;
+}

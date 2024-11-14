@@ -17,6 +17,7 @@ struct Transaction{
     std::string txn_id;
     std::chrono::system_clock::time_point creation_time;
     std::chrono::system_clock::time_point commit_time;
+    int64_t start_time;
 
     Transaction(const std::string& sender_name, const std::string& receiver_name, int amt, const std::string& transaction_id = "");
     void setCommitTime() {

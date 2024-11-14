@@ -234,6 +234,78 @@ struct PreparedStateDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PreparedStateDefaultTypeInternal _PreparedState_default_instance_;
 
+inline constexpr LogResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : log_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR LogResponse::LogResponse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct LogResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR LogResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~LogResponseDefaultTypeInternal() {}
+  union {
+    LogResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 LogResponseDefaultTypeInternal _LogResponse_default_instance_;
+
+inline constexpr LatencyResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : latency_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR LatencyResponse::LatencyResponse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct LatencyResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR LatencyResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~LatencyResponseDefaultTypeInternal() {}
+  union {
+    LatencyResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 LatencyResponseDefaultTypeInternal _LatencyResponse_default_instance_;
+              template <typename>
+PROTOBUF_CONSTEXPR LatencyRequest::LatencyRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::internal::ZeroFieldsBase(_class_data_.base()){}
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::internal::ZeroFieldsBase() {
+}
+#endif  // PROTOBUF_CUSTOM_VTABLE
+struct LatencyRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR LatencyRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~LatencyRequestDefaultTypeInternal() {}
+  union {
+    LatencyRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 LatencyRequestDefaultTypeInternal _LatencyRequest_default_instance_;
+
 inline constexpr DBResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : a_{::int64_t{0}},
@@ -574,6 +646,32 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _impl_.prepared_),
         PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _impl_.is_aggregated_),
         PROTOBUF_FIELD_OFFSET(::pbft::ViewchangeRequest, _impl_.is_new_view_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::pbft::LogResponse, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::pbft::LogResponse, _impl_.log_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::pbft::LatencyRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::pbft::LatencyResponse, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::pbft::LatencyResponse, _impl_.latency_),
 };
 
 static const ::_pbi::MigrationSchema
@@ -590,6 +688,9 @@ static const ::_pbi::MigrationSchema
         {115, -1, -1, sizeof(::pbft::DBResponse)},
         {133, -1, -1, sizeof(::pbft::PreparedState)},
         {143, -1, -1, sizeof(::pbft::ViewchangeRequest)},
+        {157, -1, -1, sizeof(::pbft::LogResponse)},
+        {166, -1, -1, sizeof(::pbft::LatencyRequest)},
+        {174, -1, -1, sizeof(::pbft::LatencyResponse)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::pbft::_Request_default_instance_._instance,
@@ -604,6 +705,9 @@ static const ::_pb::Message* const file_default_instances[] = {
     &::pbft::_DBResponse_default_instance_._instance,
     &::pbft::_PreparedState_default_instance_._instance,
     &::pbft::_ViewchangeRequest_default_instance_._instance,
+    &::pbft::_LogResponse_default_instance_._instance,
+    &::pbft::_LatencyRequest_default_instance_._instance,
+    &::pbft::_LatencyResponse_default_instance_._instance,
 };
 const char descriptor_table_protodef_pbft_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
@@ -640,24 +744,29 @@ const char descriptor_table_protodef_pbft_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIA
     "ngeRequest\022\024\n\014current_view\030\001 \001(\003\022\020\n\010new_"
     "view\030\002 \001(\003\022\022\n\nreplica_id\030\003 \001(\t\022%\n\010prepar"
     "ed\030\004 \003(\0132\023.pbft.PreparedState\022\025\n\ris_aggr"
-    "egated\030\005 \001(\010\022\023\n\013is_new_view\030\006 \001(\0102\206\005\n\013PB"
-    "FTService\022)\n\013SendRequest\022\r.pbft.Request\032"
-    "\013.pbft.Reply\022=\n\nPrePrepare\022\027.pbft.PrePre"
-    "pareRequest\032\026.google.protobuf.Empty\0227\n\007P"
-    "repare\022\024.pbft.PrepareRequest\032\026.google.pr"
-    "otobuf.Empty\0225\n\006Commit\022\023.pbft.CommitRequ"
-    "est\032\026.google.protobuf.Empty\022=\n\nViewChang"
-    "e\022\027.pbft.ViewchangeRequest\032\026.google.prot"
-    "obuf.Empty\0227\n\007Respond\022\024.pbft.RespondRequ"
-    "est\032\026.google.protobuf.Empty\0228\n\013PrintStat"
-    "us\022\023.pbft.StatusRequest\032\024.pbft.StatusRes"
-    "ponse\0223\n\007PrintDB\022\026.google.protobuf.Empty"
-    "\032\020.pbft.DBResponse\022>\n\014SetByzantine\022\026.goo"
-    "gle.protobuf.Empty\032\026.google.protobuf.Emp"
-    "ty\022=\n\013SetInactive\022\026.google.protobuf.Empt"
-    "y\032\026.google.protobuf.Empty\0227\n\005Flush\022\026.goo"
-    "gle.protobuf.Empty\032\026.google.protobuf.Emp"
-    "tyb\006proto3"
+    "egated\030\005 \001(\010\022\023\n\013is_new_view\030\006 \001(\010\"\032\n\013Log"
+    "Response\022\013\n\003log\030\001 \001(\t\"\020\n\016LatencyRequest\""
+    "\"\n\017LatencyResponse\022\017\n\007latency\030\001 \001(\t2\365\005\n\013"
+    "PBFTService\022)\n\013SendRequest\022\r.pbft.Reques"
+    "t\032\013.pbft.Reply\022=\n\nPrePrepare\022\027.pbft.PreP"
+    "repareRequest\032\026.google.protobuf.Empty\0227\n"
+    "\007Prepare\022\024.pbft.PrepareRequest\032\026.google."
+    "protobuf.Empty\0225\n\006Commit\022\023.pbft.CommitRe"
+    "quest\032\026.google.protobuf.Empty\022=\n\nViewCha"
+    "nge\022\027.pbft.ViewchangeRequest\032\026.google.pr"
+    "otobuf.Empty\0227\n\007Respond\022\024.pbft.RespondRe"
+    "quest\032\026.google.protobuf.Empty\0228\n\013PrintSt"
+    "atus\022\023.pbft.StatusRequest\032\024.pbft.StatusR"
+    "esponse\0223\n\007PrintDB\022\026.google.protobuf.Emp"
+    "ty\032\020.pbft.DBResponse\022>\n\014SetByzantine\022\026.g"
+    "oogle.protobuf.Empty\032\026.google.protobuf.E"
+    "mpty\022=\n\013SetInactive\022\026.google.protobuf.Em"
+    "pty\032\026.google.protobuf.Empty\0227\n\005Flush\022\026.g"
+    "oogle.protobuf.Empty\032\026.google.protobuf.E"
+    "mpty\0225\n\010PrintLog\022\026.google.protobuf.Empty"
+    "\032\021.pbft.LogResponse\0226\n\007Latency\022\024.pbft.La"
+    "tencyRequest\032\025.pbft.LatencyResponseb\006pro"
+    "to3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_pbft_2eproto_deps[1] =
     {
@@ -667,13 +776,13 @@ static ::absl::once_flag descriptor_table_pbft_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_pbft_2eproto = {
     false,
     false,
-    2010,
+    2203,
     descriptor_table_protodef_pbft_2eproto,
     "pbft.proto",
     &descriptor_table_pbft_2eproto_once,
     descriptor_table_pbft_2eproto_deps,
     1,
-    12,
+    15,
     schemas,
     file_default_instances,
     TableStruct_pbft_2eproto::offsets,
@@ -4519,6 +4628,548 @@ void ViewchangeRequest::InternalSwap(ViewchangeRequest* PROTOBUF_RESTRICT other)
 }
 
 ::google::protobuf::Metadata ViewchangeRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class LogResponse::_Internal {
+ public:
+};
+
+LogResponse::LogResponse(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:pbft.LogResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE LogResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::pbft::LogResponse& from_msg)
+      : log_(arena, from.log_),
+        _cached_size_{0} {}
+
+LogResponse::LogResponse(
+    ::google::protobuf::Arena* arena,
+    const LogResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  LogResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+
+  // @@protoc_insertion_point(copy_constructor:pbft.LogResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE LogResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : log_(arena),
+        _cached_size_{0} {}
+
+inline void LogResponse::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+}
+LogResponse::~LogResponse() {
+  // @@protoc_insertion_point(destructor:pbft.LogResponse)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  SharedDtor();
+}
+inline void LogResponse::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.log_.Destroy();
+  _impl_.~Impl_();
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    LogResponse::_class_data_ = {
+        ::google::protobuf::Message::ClassData{
+            &_LogResponse_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &LogResponse::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::Message::GetDeleteImpl<LogResponse>(),
+            ::google::protobuf::Message::GetNewImpl<LogResponse>(),
+            ::google::protobuf::Message::GetClearImpl<LogResponse>(), &LogResponse::ByteSizeLong,
+                &LogResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(LogResponse, _impl_._cached_size_),
+            false,
+        },
+        &LogResponse::kDescriptorMethods,
+        &descriptor_table_pbft_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* LogResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 0, 28, 2> LogResponse::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::pbft::LogResponse>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string log = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(LogResponse, _impl_.log_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string log = 1;
+    {PROTOBUF_FIELD_OFFSET(LogResponse, _impl_.log_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\20\3\0\0\0\0\0\0"
+    "pbft.LogResponse"
+    "log"
+  }},
+};
+
+PROTOBUF_NOINLINE void LogResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:pbft.LogResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.log_.ClearToEmpty();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* LogResponse::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const LogResponse& this_ = static_cast<const LogResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* LogResponse::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const LogResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:pbft.LogResponse)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // string log = 1;
+          if (!this_._internal_log().empty()) {
+            const std::string& _s = this_._internal_log();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "pbft.LogResponse.log");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:pbft.LogResponse)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t LogResponse::ByteSizeLong(const MessageLite& base) {
+          const LogResponse& this_ = static_cast<const LogResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t LogResponse::ByteSizeLong() const {
+          const LogResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:pbft.LogResponse)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+           {
+            // string log = 1;
+            if (!this_._internal_log().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_log());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void LogResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<LogResponse*>(&to_msg);
+  auto& from = static_cast<const LogResponse&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:pbft.LogResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_log().empty()) {
+    _this->_internal_set_log(from._internal_log());
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void LogResponse::CopyFrom(const LogResponse& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:pbft.LogResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void LogResponse::InternalSwap(LogResponse* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.log_, &other->_impl_.log_, arena);
+}
+
+::google::protobuf::Metadata LogResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class LatencyRequest::_Internal {
+ public:
+};
+
+LatencyRequest::LatencyRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::internal::ZeroFieldsBase(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::internal::ZeroFieldsBase(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(arena_constructor:pbft.LatencyRequest)
+}
+LatencyRequest::LatencyRequest(
+    ::google::protobuf::Arena* arena,
+    const LatencyRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::internal::ZeroFieldsBase(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::internal::ZeroFieldsBase(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  LatencyRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+
+  // @@protoc_insertion_point(copy_constructor:pbft.LatencyRequest)
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    LatencyRequest::_class_data_ = {
+        ::google::protobuf::internal::ZeroFieldsBase::ClassData{
+            &_LatencyRequest_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &LatencyRequest::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::internal::ZeroFieldsBase::GetDeleteImpl<LatencyRequest>(),
+            ::google::protobuf::internal::ZeroFieldsBase::GetNewImpl<LatencyRequest>(),
+            ::google::protobuf::internal::ZeroFieldsBase::GetClearImpl<LatencyRequest>(), &LatencyRequest::ByteSizeLong,
+                &LatencyRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(LatencyRequest, _impl_._cached_size_),
+            false,
+        },
+        &LatencyRequest::kDescriptorMethods,
+        &descriptor_table_pbft_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* LatencyRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 0, 0, 0, 2> LatencyRequest::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    0, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967295,  // skipmap
+    offsetof(decltype(_table_), field_names),  // no field_entries
+    0,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::pbft::LatencyRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }},
+  // no field_entries, or aux_entries
+  {{
+  }},
+};
+
+
+
+
+
+
+
+
+::google::protobuf::Metadata LatencyRequest::GetMetadata() const {
+  return ::google::protobuf::internal::ZeroFieldsBase::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class LatencyResponse::_Internal {
+ public:
+};
+
+LatencyResponse::LatencyResponse(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:pbft.LatencyResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE LatencyResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::pbft::LatencyResponse& from_msg)
+      : latency_(arena, from.latency_),
+        _cached_size_{0} {}
+
+LatencyResponse::LatencyResponse(
+    ::google::protobuf::Arena* arena,
+    const LatencyResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  LatencyResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+
+  // @@protoc_insertion_point(copy_constructor:pbft.LatencyResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE LatencyResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : latency_(arena),
+        _cached_size_{0} {}
+
+inline void LatencyResponse::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+}
+LatencyResponse::~LatencyResponse() {
+  // @@protoc_insertion_point(destructor:pbft.LatencyResponse)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  SharedDtor();
+}
+inline void LatencyResponse::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.latency_.Destroy();
+  _impl_.~Impl_();
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    LatencyResponse::_class_data_ = {
+        ::google::protobuf::Message::ClassData{
+            &_LatencyResponse_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &LatencyResponse::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::Message::GetDeleteImpl<LatencyResponse>(),
+            ::google::protobuf::Message::GetNewImpl<LatencyResponse>(),
+            ::google::protobuf::Message::GetClearImpl<LatencyResponse>(), &LatencyResponse::ByteSizeLong,
+                &LatencyResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(LatencyResponse, _impl_._cached_size_),
+            false,
+        },
+        &LatencyResponse::kDescriptorMethods,
+        &descriptor_table_pbft_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* LatencyResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 0, 36, 2> LatencyResponse::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::pbft::LatencyResponse>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string latency = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(LatencyResponse, _impl_.latency_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string latency = 1;
+    {PROTOBUF_FIELD_OFFSET(LatencyResponse, _impl_.latency_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\24\7\0\0\0\0\0\0"
+    "pbft.LatencyResponse"
+    "latency"
+  }},
+};
+
+PROTOBUF_NOINLINE void LatencyResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:pbft.LatencyResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.latency_.ClearToEmpty();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* LatencyResponse::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const LatencyResponse& this_ = static_cast<const LatencyResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* LatencyResponse::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const LatencyResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:pbft.LatencyResponse)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // string latency = 1;
+          if (!this_._internal_latency().empty()) {
+            const std::string& _s = this_._internal_latency();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "pbft.LatencyResponse.latency");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:pbft.LatencyResponse)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t LatencyResponse::ByteSizeLong(const MessageLite& base) {
+          const LatencyResponse& this_ = static_cast<const LatencyResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t LatencyResponse::ByteSizeLong() const {
+          const LatencyResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:pbft.LatencyResponse)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+           {
+            // string latency = 1;
+            if (!this_._internal_latency().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_latency());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void LatencyResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<LatencyResponse*>(&to_msg);
+  auto& from = static_cast<const LatencyResponse&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:pbft.LatencyResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_latency().empty()) {
+    _this->_internal_set_latency(from._internal_latency());
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void LatencyResponse::CopyFrom(const LatencyResponse& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:pbft.LatencyResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void LatencyResponse::InternalSwap(LatencyResponse* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.latency_, &other->_impl_.latency_, arena);
+}
+
+::google::protobuf::Metadata LatencyResponse::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // @@protoc_insertion_point(namespace_scope)

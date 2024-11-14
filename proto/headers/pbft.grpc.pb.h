@@ -112,6 +112,20 @@ class PBFTService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::google::protobuf::Empty>> PrepareAsyncFlush(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::google::protobuf::Empty>>(PrepareAsyncFlushRaw(context, request, cq));
     }
+    virtual ::grpc::Status PrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::pbft::LogResponse* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LogResponse>> AsyncPrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LogResponse>>(AsyncPrintLogRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LogResponse>> PrepareAsyncPrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LogResponse>>(PrepareAsyncPrintLogRaw(context, request, cq));
+    }
+    virtual ::grpc::Status Latency(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::pbft::LatencyResponse* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LatencyResponse>> AsyncLatency(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LatencyResponse>>(AsyncLatencyRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LatencyResponse>> PrepareAsyncLatency(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LatencyResponse>>(PrepareAsyncLatencyRaw(context, request, cq));
+    }
     class async_interface {
      public:
       virtual ~async_interface() {}
@@ -137,6 +151,10 @@ class PBFTService final {
       virtual void SetInactive(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void Flush(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, std::function<void(::grpc::Status)>) = 0;
       virtual void Flush(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void PrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::pbft::LogResponse* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void PrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::pbft::LogResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void Latency(::grpc::ClientContext* context, const ::pbft::LatencyRequest* request, ::pbft::LatencyResponse* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void Latency(::grpc::ClientContext* context, const ::pbft::LatencyRequest* request, ::pbft::LatencyResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
     };
     typedef class async_interface experimental_async_interface;
     virtual class async_interface* async() { return nullptr; }
@@ -164,6 +182,10 @@ class PBFTService final {
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::google::protobuf::Empty>* PrepareAsyncSetInactiveRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::google::protobuf::Empty>* AsyncFlushRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::google::protobuf::Empty>* PrepareAsyncFlushRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LogResponse>* AsyncPrintLogRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LogResponse>* PrepareAsyncPrintLogRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LatencyResponse>* AsyncLatencyRaw(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::pbft::LatencyResponse>* PrepareAsyncLatencyRaw(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::grpc::CompletionQueue* cq) = 0;
   };
   class Stub final : public StubInterface {
    public:
@@ -245,6 +267,20 @@ class PBFTService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::google::protobuf::Empty>> PrepareAsyncFlush(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::google::protobuf::Empty>>(PrepareAsyncFlushRaw(context, request, cq));
     }
+    ::grpc::Status PrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::pbft::LogResponse* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::pbft::LogResponse>> AsyncPrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::pbft::LogResponse>>(AsyncPrintLogRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::pbft::LogResponse>> PrepareAsyncPrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::pbft::LogResponse>>(PrepareAsyncPrintLogRaw(context, request, cq));
+    }
+    ::grpc::Status Latency(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::pbft::LatencyResponse* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::pbft::LatencyResponse>> AsyncLatency(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::pbft::LatencyResponse>>(AsyncLatencyRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::pbft::LatencyResponse>> PrepareAsyncLatency(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::pbft::LatencyResponse>>(PrepareAsyncLatencyRaw(context, request, cq));
+    }
     class async final :
       public StubInterface::async_interface {
      public:
@@ -270,6 +306,10 @@ class PBFTService final {
       void SetInactive(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, ::grpc::ClientUnaryReactor* reactor) override;
       void Flush(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, std::function<void(::grpc::Status)>) override;
       void Flush(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void PrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::pbft::LogResponse* response, std::function<void(::grpc::Status)>) override;
+      void PrintLog(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::pbft::LogResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void Latency(::grpc::ClientContext* context, const ::pbft::LatencyRequest* request, ::pbft::LatencyResponse* response, std::function<void(::grpc::Status)>) override;
+      void Latency(::grpc::ClientContext* context, const ::pbft::LatencyRequest* request, ::pbft::LatencyResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
      private:
       friend class Stub;
       explicit async(Stub* stub): stub_(stub) { }
@@ -303,6 +343,10 @@ class PBFTService final {
     ::grpc::ClientAsyncResponseReader< ::google::protobuf::Empty>* PrepareAsyncSetInactiveRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::google::protobuf::Empty>* AsyncFlushRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::google::protobuf::Empty>* PrepareAsyncFlushRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::pbft::LogResponse>* AsyncPrintLogRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::pbft::LogResponse>* PrepareAsyncPrintLogRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::pbft::LatencyResponse>* AsyncLatencyRaw(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::pbft::LatencyResponse>* PrepareAsyncLatencyRaw(::grpc::ClientContext* context, const ::pbft::LatencyRequest& request, ::grpc::CompletionQueue* cq) override;
     const ::grpc::internal::RpcMethod rpcmethod_SendRequest_;
     const ::grpc::internal::RpcMethod rpcmethod_PrePrepare_;
     const ::grpc::internal::RpcMethod rpcmethod_Prepare_;
@@ -314,6 +358,8 @@ class PBFTService final {
     const ::grpc::internal::RpcMethod rpcmethod_SetByzantine_;
     const ::grpc::internal::RpcMethod rpcmethod_SetInactive_;
     const ::grpc::internal::RpcMethod rpcmethod_Flush_;
+    const ::grpc::internal::RpcMethod rpcmethod_PrintLog_;
+    const ::grpc::internal::RpcMethod rpcmethod_Latency_;
   };
   static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
 
@@ -332,6 +378,8 @@ class PBFTService final {
     virtual ::grpc::Status SetByzantine(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response);
     virtual ::grpc::Status SetInactive(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response);
     virtual ::grpc::Status Flush(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::google::protobuf::Empty* response);
+    virtual ::grpc::Status PrintLog(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::pbft::LogResponse* response);
+    virtual ::grpc::Status Latency(::grpc::ServerContext* context, const ::pbft::LatencyRequest* request, ::pbft::LatencyResponse* response);
   };
   template <class BaseClass>
   class WithAsyncMethod_SendRequest : public BaseClass {
@@ -553,7 +601,47 @@ class PBFTService final {
       ::grpc::Service::RequestAsyncUnary(10, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_SendRequest<WithAsyncMethod_PrePrepare<WithAsyncMethod_Prepare<WithAsyncMethod_Commit<WithAsyncMethod_ViewChange<WithAsyncMethod_Respond<WithAsyncMethod_PrintStatus<WithAsyncMethod_PrintDB<WithAsyncMethod_SetByzantine<WithAsyncMethod_SetInactive<WithAsyncMethod_Flush<Service > > > > > > > > > > > AsyncService;
+  template <class BaseClass>
+  class WithAsyncMethod_PrintLog : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_PrintLog() {
+      ::grpc::Service::MarkMethodAsync(11);
+    }
+    ~WithAsyncMethod_PrintLog() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PrintLog(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::pbft::LogResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestPrintLog(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncResponseWriter< ::pbft::LogResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(11, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_Latency : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_Latency() {
+      ::grpc::Service::MarkMethodAsync(12);
+    }
+    ~WithAsyncMethod_Latency() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Latency(::grpc::ServerContext* /*context*/, const ::pbft::LatencyRequest* /*request*/, ::pbft::LatencyResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestLatency(::grpc::ServerContext* context, ::pbft::LatencyRequest* request, ::grpc::ServerAsyncResponseWriter< ::pbft::LatencyResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(12, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_SendRequest<WithAsyncMethod_PrePrepare<WithAsyncMethod_Prepare<WithAsyncMethod_Commit<WithAsyncMethod_ViewChange<WithAsyncMethod_Respond<WithAsyncMethod_PrintStatus<WithAsyncMethod_PrintDB<WithAsyncMethod_SetByzantine<WithAsyncMethod_SetInactive<WithAsyncMethod_Flush<WithAsyncMethod_PrintLog<WithAsyncMethod_Latency<Service > > > > > > > > > > > > > AsyncService;
   template <class BaseClass>
   class WithCallbackMethod_SendRequest : public BaseClass {
    private:
@@ -851,7 +939,61 @@ class PBFTService final {
     virtual ::grpc::ServerUnaryReactor* Flush(
       ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::google::protobuf::Empty* /*response*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_SendRequest<WithCallbackMethod_PrePrepare<WithCallbackMethod_Prepare<WithCallbackMethod_Commit<WithCallbackMethod_ViewChange<WithCallbackMethod_Respond<WithCallbackMethod_PrintStatus<WithCallbackMethod_PrintDB<WithCallbackMethod_SetByzantine<WithCallbackMethod_SetInactive<WithCallbackMethod_Flush<Service > > > > > > > > > > > CallbackService;
+  template <class BaseClass>
+  class WithCallbackMethod_PrintLog : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_PrintLog() {
+      ::grpc::Service::MarkMethodCallback(11,
+          new ::grpc::internal::CallbackUnaryHandler< ::google::protobuf::Empty, ::pbft::LogResponse>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request, ::pbft::LogResponse* response) { return this->PrintLog(context, request, response); }));}
+    void SetMessageAllocatorFor_PrintLog(
+        ::grpc::MessageAllocator< ::google::protobuf::Empty, ::pbft::LogResponse>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(11);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::google::protobuf::Empty, ::pbft::LogResponse>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_PrintLog() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PrintLog(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::pbft::LogResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* PrintLog(
+      ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::pbft::LogResponse* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_Latency : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_Latency() {
+      ::grpc::Service::MarkMethodCallback(12,
+          new ::grpc::internal::CallbackUnaryHandler< ::pbft::LatencyRequest, ::pbft::LatencyResponse>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::pbft::LatencyRequest* request, ::pbft::LatencyResponse* response) { return this->Latency(context, request, response); }));}
+    void SetMessageAllocatorFor_Latency(
+        ::grpc::MessageAllocator< ::pbft::LatencyRequest, ::pbft::LatencyResponse>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(12);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::pbft::LatencyRequest, ::pbft::LatencyResponse>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_Latency() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Latency(::grpc::ServerContext* /*context*/, const ::pbft::LatencyRequest* /*request*/, ::pbft::LatencyResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* Latency(
+      ::grpc::CallbackServerContext* /*context*/, const ::pbft::LatencyRequest* /*request*/, ::pbft::LatencyResponse* /*response*/)  { return nullptr; }
+  };
+  typedef WithCallbackMethod_SendRequest<WithCallbackMethod_PrePrepare<WithCallbackMethod_Prepare<WithCallbackMethod_Commit<WithCallbackMethod_ViewChange<WithCallbackMethod_Respond<WithCallbackMethod_PrintStatus<WithCallbackMethod_PrintDB<WithCallbackMethod_SetByzantine<WithCallbackMethod_SetInactive<WithCallbackMethod_Flush<WithCallbackMethod_PrintLog<WithCallbackMethod_Latency<Service > > > > > > > > > > > > > CallbackService;
   typedef CallbackService ExperimentalCallbackService;
   template <class BaseClass>
   class WithGenericMethod_SendRequest : public BaseClass {
@@ -1036,6 +1178,40 @@ class PBFTService final {
     }
     // disable synchronous version of this method
     ::grpc::Status Flush(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::google::protobuf::Empty* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_PrintLog : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_PrintLog() {
+      ::grpc::Service::MarkMethodGeneric(11);
+    }
+    ~WithGenericMethod_PrintLog() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PrintLog(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::pbft::LogResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_Latency : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_Latency() {
+      ::grpc::Service::MarkMethodGeneric(12);
+    }
+    ~WithGenericMethod_Latency() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Latency(::grpc::ServerContext* /*context*/, const ::pbft::LatencyRequest* /*request*/, ::pbft::LatencyResponse* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
@@ -1258,6 +1434,46 @@ class PBFTService final {
     }
     void RequestFlush(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncUnary(10, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_PrintLog : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_PrintLog() {
+      ::grpc::Service::MarkMethodRaw(11);
+    }
+    ~WithRawMethod_PrintLog() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PrintLog(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::pbft::LogResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestPrintLog(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(11, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_Latency : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_Latency() {
+      ::grpc::Service::MarkMethodRaw(12);
+    }
+    ~WithRawMethod_Latency() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Latency(::grpc::ServerContext* /*context*/, const ::pbft::LatencyRequest* /*request*/, ::pbft::LatencyResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestLatency(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(12, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -1500,6 +1716,50 @@ class PBFTService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     virtual ::grpc::ServerUnaryReactor* Flush(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_PrintLog : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_PrintLog() {
+      ::grpc::Service::MarkMethodRawCallback(11,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->PrintLog(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_PrintLog() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PrintLog(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::pbft::LogResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* PrintLog(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_Latency : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_Latency() {
+      ::grpc::Service::MarkMethodRawCallback(12,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->Latency(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_Latency() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Latency(::grpc::ServerContext* /*context*/, const ::pbft::LatencyRequest* /*request*/, ::pbft::LatencyResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* Latency(
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
@@ -1799,9 +2059,63 @@ class PBFTService final {
     // replace default version of method with streamed unary
     virtual ::grpc::Status StreamedFlush(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::google::protobuf::Empty,::google::protobuf::Empty>* server_unary_streamer) = 0;
   };
-  typedef WithStreamedUnaryMethod_SendRequest<WithStreamedUnaryMethod_PrePrepare<WithStreamedUnaryMethod_Prepare<WithStreamedUnaryMethod_Commit<WithStreamedUnaryMethod_ViewChange<WithStreamedUnaryMethod_Respond<WithStreamedUnaryMethod_PrintStatus<WithStreamedUnaryMethod_PrintDB<WithStreamedUnaryMethod_SetByzantine<WithStreamedUnaryMethod_SetInactive<WithStreamedUnaryMethod_Flush<Service > > > > > > > > > > > StreamedUnaryService;
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_PrintLog : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_PrintLog() {
+      ::grpc::Service::MarkMethodStreamed(11,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::google::protobuf::Empty, ::pbft::LogResponse>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::google::protobuf::Empty, ::pbft::LogResponse>* streamer) {
+                       return this->StreamedPrintLog(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_PrintLog() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status PrintLog(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::pbft::LogResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedPrintLog(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::google::protobuf::Empty,::pbft::LogResponse>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_Latency : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_Latency() {
+      ::grpc::Service::MarkMethodStreamed(12,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::pbft::LatencyRequest, ::pbft::LatencyResponse>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::pbft::LatencyRequest, ::pbft::LatencyResponse>* streamer) {
+                       return this->StreamedLatency(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_Latency() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status Latency(::grpc::ServerContext* /*context*/, const ::pbft::LatencyRequest* /*request*/, ::pbft::LatencyResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedLatency(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::pbft::LatencyRequest,::pbft::LatencyResponse>* server_unary_streamer) = 0;
+  };
+  typedef WithStreamedUnaryMethod_SendRequest<WithStreamedUnaryMethod_PrePrepare<WithStreamedUnaryMethod_Prepare<WithStreamedUnaryMethod_Commit<WithStreamedUnaryMethod_ViewChange<WithStreamedUnaryMethod_Respond<WithStreamedUnaryMethod_PrintStatus<WithStreamedUnaryMethod_PrintDB<WithStreamedUnaryMethod_SetByzantine<WithStreamedUnaryMethod_SetInactive<WithStreamedUnaryMethod_Flush<WithStreamedUnaryMethod_PrintLog<WithStreamedUnaryMethod_Latency<Service > > > > > > > > > > > > > StreamedUnaryService;
   typedef Service SplitStreamedService;
-  typedef WithStreamedUnaryMethod_SendRequest<WithStreamedUnaryMethod_PrePrepare<WithStreamedUnaryMethod_Prepare<WithStreamedUnaryMethod_Commit<WithStreamedUnaryMethod_ViewChange<WithStreamedUnaryMethod_Respond<WithStreamedUnaryMethod_PrintStatus<WithStreamedUnaryMethod_PrintDB<WithStreamedUnaryMethod_SetByzantine<WithStreamedUnaryMethod_SetInactive<WithStreamedUnaryMethod_Flush<Service > > > > > > > > > > > StreamedService;
+  typedef WithStreamedUnaryMethod_SendRequest<WithStreamedUnaryMethod_PrePrepare<WithStreamedUnaryMethod_Prepare<WithStreamedUnaryMethod_Commit<WithStreamedUnaryMethod_ViewChange<WithStreamedUnaryMethod_Respond<WithStreamedUnaryMethod_PrintStatus<WithStreamedUnaryMethod_PrintDB<WithStreamedUnaryMethod_SetByzantine<WithStreamedUnaryMethod_SetInactive<WithStreamedUnaryMethod_Flush<WithStreamedUnaryMethod_PrintLog<WithStreamedUnaryMethod_Latency<Service > > > > > > > > > > > > > StreamedService;
 };
 
 }  // namespace pbft
