@@ -17,6 +17,8 @@
 #include <string>
 #include <iostream>
 #include <shared_mutex>
+#include <mutex>
+#include <condition_variable>
 
 class Client : public pbft::PBFTService::Service {
 public:
@@ -42,13 +44,13 @@ void MulticastRequest(std::string& client_id, std::string& operation, int64_t& t
 class CSV {
 public:
     void ProcessCSV();
+    bool InteractiveMenu();
     void CsvSetInactive(std::string& servers, std::vector<std::string>* activeServers);
     void CsvSetByzantine(std::string& servers, std::vector<std::string>* byzantineServers);
     void CsvTxn(std::string& txn);
     void ProcessBatchTransactions(std::unordered_map<std::string, std::vector<std::string>>& client_transactions);
     std::string filename = "files/transactions.csv";
+    std::atomic<int> current_view{0}; 
 };
 
 #endif  // CLIENT_H
-
-bool InteractiveMenu();

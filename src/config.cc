@@ -19,3 +19,4 @@ std::map<Status, std::string> STATUS_TO_STRING = {
 };
 std::set<int> received_replies_;
 std::map<int, int> replies_count_;
+std::atomic<int> current_view{0};

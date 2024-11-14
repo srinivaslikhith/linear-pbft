@@ -223,36 +223,39 @@ void PBFTH::InitiateViewChange(std::atomic<int>& current_view_, std::map<int, St
 
 }
 
-void PBFTH::SendAggregatedViewChange(int& next_view, std::map<int, std::string>& prepares) {
-    auto it = CLIENT_PORT_MAPPINGS.begin();
-    std::advance(it, next_view); 
-    if (it != CLIENT_PORT_MAPPINGS.end()) {
-        Client client(grpc::CreateChannel("localhost:" + std::to_string(it->second), grpc::InsecureChannelCredentials()));
-        pbft::ViewchangeRequest request;
-        request.set_replica_id(REPLICA_ID);
-        for (const auto& [sequence_number, digest] : prepares) {
-            pbft::PreparedState* prepared_state = request.add_prepared();
-            prepared_state->set_sequence_number(sequence_number);
-            prepared_state->set_digest(digest);
-        }
-        request.set_is_aggregated(true);
-
-        client.SendViewChange(request);
+void PBFTH::SendAggregatedViewChange(int& next_view, std::map<int, std::string>& prepares, std::atomic<int>& current_view_) {
+    pbft::ViewchangeRequest aggregated_vc;
+    aggregated_vc.set_current_view(current_view_);
+    aggregated_vc.set_new_view(next_view);
+    aggregated_vc.set_replica_id(REPLICA_ID);
+    aggregated_vc.set_is_aggregated(true);
+    
+    // Add prepared states if needed
+    for (const auto& [seq_num, digest] : prepares) {
+        auto* prepared_state = aggregated_vc.add_prepared();
+        prepared_state->set_sequence_number(seq_num);
+        prepared_state->set_digest(digest.data(), digest.size());
     }
+    
+    // Send to next leader
+    std::string next_leader_id = "S" + std::to_string(next_view + 1);
+    Client client(grpc::CreateChannel(
+        "localhost:" + std::to_string(CLIENT_PORT_MAPPINGS[next_leader_id]),
+        grpc::InsecureChannelCredentials()));
+    client.SendViewChange(aggregated_vc);
 }
 
 void PBFTH::MulticastNewView(int& new_view) {
+    std::cout << "Start new view multicast" << std::endl;
     std::vector<std::future<void>> futures;
     pbft::ViewchangeRequest request;
     request.set_new_view(new_view);
     request.set_is_new_view(true);
     for (const auto& pair : CLIENT_PORT_MAPPINGS) {
-        if (pair.first != REPLICA_ID) {
-            futures.push_back(std::async(std::launch::async, [pair, &request]() {
-                Client client(grpc::CreateChannel("localhost:" + std::to_string(pair.second), grpc::InsecureChannelCredentials()));
-                client.SendViewChange(request);
-            }));
-        }
+        futures.push_back(std::async(std::launch::async, [pair, &request]() {
+            Client client(grpc::CreateChannel("localhost:" + std::to_string(pair.second), grpc::InsecureChannelCredentials()));
+            client.SendViewChange(request);
+        }));
     }
     for (auto& future : futures) {
         future.get();

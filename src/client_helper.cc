@@ -1,5 +1,9 @@
 #include "client.h"
 
+std::mutex mtx_;
+std::condition_variable cv_;
+bool view_change_initiated_ = false;
+
 void MulticastRequest(std::string& client_id, std::string& operation, int64_t& timestamp, std::string& signature) {
     std::vector<std::future<void>> futures;
 
@@ -18,6 +22,7 @@ void MulticastRequest(std::string& client_id, std::string& operation, int64_t& t
 void Client::Flush() {
     received_replies_.clear();
     replies_count_.clear();
+    current_view = 0;
     grpc::ClientContext context;
     google::protobuf::Empty empty1;
     google::protobuf::Empty empty2;
@@ -98,6 +103,39 @@ void CSV::CsvSetByzantine(std::string& servers, std::vector<std::string>* byzant
 
 }
 
+void MulticastViewChangeRequests(const std::string& client_id, const std::string& txn, 
+                               const int64_t& timestamp) {
+    std::vector<std::future<void>> futures;
+    
+    for (const auto& entry : CLIENT_PORT_MAPPINGS) {
+        futures.push_back(std::async(std::launch::async, [&entry, &client_id, &txn, &timestamp]() {
+            std::cout << "About to send view change request to " << entry.first << std::endl;
+            
+            Client client(grpc::CreateChannel(
+                "localhost:" + std::to_string(entry.second),
+                grpc::InsecureChannelCredentials()));
+                
+            try {
+                std::cout << "Created channel for " << entry.first << std::endl;
+                auto status = client.SendRequest(client_id, txn, timestamp, client_id, true);
+                std::cout << "Completed sending to " << entry.first 
+                          << " with status " << status << std::endl;
+            }
+            catch (const std::exception& e) {
+                std::cerr << "Exception while sending to " << entry.first 
+                         << ": " << e.what() << std::endl;
+            }
+        }));
+    }
+    
+    // Wait for all sends to complete
+    for (auto& future : futures) {
+        future.get();
+    }
+    
+    std::cout << "Completed parallel view change requests to all servers" << std::endl;
+}
+
 void CSV::CsvTxn(std::string& txn) {
     txn = std::regex_replace(txn, std::regex("\\("), "");
     txn = std::regex_replace(txn, std::regex("\\)"), "");
@@ -105,35 +143,52 @@ void CSV::CsvTxn(std::string& txn) {
     txn = std::regex_replace(txn, std::regex("\\s+"), "");
 
     int64_t timestamp = 
-        std :: chrono :: system_clock :: now().time_since_epoch() /
-        std :: chrono :: milliseconds(1);
+        std::chrono::system_clock::now().time_since_epoch() /
+        std::chrono::milliseconds(1);
 
     std::string client_id = std::string(1, txn[0]);
-
-   // Send request and receive result from server
-    Client TransactionClient(grpc::CreateChannel("localhost:" + std::to_string(CLIENT_PORT_MAPPINGS.at("S1")), grpc::InsecureChannelCredentials()));
-    std::cout << "Just called send request for txn " << txn << std::endl;
-    int64_t result = TransactionClient.SendRequest(client_id, txn, timestamp, client_id);
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     
-    if(TransactionClient.RepliesReceived(result)) {
-        std::cout <<  "received f+1 replies for txn" << txn << ", sequence number: " << result << std::endl;
-    }
-    else {
-        std::cout << "f+1 replies not received, initiating view change multicast" << std::endl;
-        for (const auto& entry : CLIENT_PORT_MAPPINGS) {
-                    const std::string& serverName = entry.first;
-                    int port = entry.second;
-                    Client client(grpc::CreateChannel("localhost:" + std::to_string(port), grpc::InsecureChannelCredentials()));
-                    std::cout << "Server: " << serverName << std::endl;
-                    client.SendRequest(client_id, txn, timestamp, client_id, true);
+    while (true) {
+        // Use global current_view to determine primary
+        std::string primary = "S" + std::to_string(current_view.load() + 1);
+        
+        std::cout << "Sending request to primary: " << primary << std::endl;
+        Client TransactionClient(grpc::CreateChannel(
+            "localhost:" + std::to_string(CLIENT_PORT_MAPPINGS.at(primary)), 
+            grpc::InsecureChannelCredentials()));
+            
+        int64_t result = TransactionClient.SendRequest(client_id, txn, timestamp, client_id);
+        
+        std::unique_lock<std::mutex> lock(mtx_);
+        
+        // Wait for some time to collect replies
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        
+        if (replies_count_[result] >= 3) {
+            received_replies_.insert(result);
+            std::cout << "Received f+1 replies for txn " << txn 
+                      << ", sequence number: " << result 
+                      << ", current view: " << current_view << std::endl;
+            view_change_initiated_ = false;
+            cv_.notify_all();
+            break;
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(200));
-
+        
+       if (!view_change_initiated_) {
+            std::cout << "Initiating view change for txn " << txn << std::endl;
+            view_change_initiated_ = true;
+            
+            MulticastViewChangeRequests(client_id, txn, timestamp);
+            
+            // Wait for replies
+            cv_.wait(lock, [this, result] {
+                return received_replies_.count(result) > 0;
+            });
+        }
     }
-
 }
-bool InteractiveMenu() {
+
+bool CSV::InteractiveMenu() {
     int choice = 0;
 
     while (true) {
@@ -269,9 +324,7 @@ void CSV::ProcessCSV() {
 void CSV::ProcessBatchTransactions(std::unordered_map<std::string, std::vector<std::string>>& client_transactions) {
     std::vector<std::thread> threads;
 
-    // Process all collected transactions concurrently
     for (auto& pair : client_transactions) {
-        std::cout << "Client ID: " << pair.first << ", Transactions Count: " << pair.second.size() << std::endl;
         threads.emplace_back([this, pair]() {
             for (auto& txn : pair.second) {
                 std::string txn_copy = txn;
@@ -280,7 +333,6 @@ void CSV::ProcessBatchTransactions(std::unordered_map<std::string, std::vector<s
         });
     }
 
-    // Wait for all threads to finish
     for (auto& thread : threads) {
         if (thread.joinable()) {
             thread.join();

@@ -19,6 +19,7 @@ void Server::reset() {
     prepare_counts_.clear();
     commit_counts_.clear();
     view_change_counts_.clear();
+    aggregated_vc_counts_.clear();
     prepare_signatures_.clear();
     commit_signatures_.clear();
     digests_.clear();
@@ -34,6 +35,7 @@ void Server::reset() {
     multicasted_aggregated_commit_.clear();
     multicasted_aggregated_viewchange_.clear();
     pbft_status_.clear();
+    pending_requests_.clear();
 
     db_.reset();
 }
@@ -50,22 +52,11 @@ void Server::ExecuteTransaction(const std::string& sender, const std::string& re
 }
 
 // Handle client request and initiate PrePrepare phase
- 
-grpc::Status Server::SendRequest(grpc::ServerContext* context, const pbft::Request* request,
-                                 pbft::Reply* reply) {
-   std::lock_guard<std::mutex> guard(request_mutex_);
-   if (request->view_change()){
-    std::cout << "Received View change request from client: " << request->client_id() << std::endl;
-    pbft_.InitiateViewChange(current_view_, pbft_status_, digests_);
-    return grpc::Status::OK;
-   } 
-   std::cout << "Received request from client: " << request->client_id() << std::endl;
-
+grpc::Status Server::HandleRequest(const pbft::Request* request, pbft::Reply* reply = nullptr) {
     // Compute digest of the request using Utils
     std::vector<unsigned char> digest = utils_.ComputeDigest(request->client_id() + request->operation() + std::to_string(request->timestamp()));
 
-    int64_t current_sequence;
-    current_sequence = sequence_number_.fetch_add(1);
+    int64_t current_sequence = sequence_number_.fetch_add(1);
 
     // Create PrePrepare message
     pbft::PrePrepareRequest pre_prepare_msg;
@@ -81,13 +72,39 @@ grpc::Status Server::SendRequest(grpc::ServerContext* context, const pbft::Reque
     pbft_.SendPrePrepareMessage(pre_prepare_msg);
     prepare_counts_[current_sequence] = 0;
 
-    // Send ack to client.
-    reply->set_client_id(request->client_id());
-    reply->set_result("Preprepare Initiated");
-    reply->set_timestamp(request->timestamp());
-    reply->set_sequence_number(current_sequence);
+    // Send ack to client if reply object provided
+    if (reply) {
+        reply->set_client_id(request->client_id());
+        reply->set_result("Preprepare Initiated");
+        reply->set_timestamp(request->timestamp());
+        reply->set_sequence_number(current_sequence);
+    }
 
     return grpc::Status::OK;
+}
+ 
+grpc::Status Server::SendRequest(grpc::ServerContext* context, const pbft::Request* request,
+                                 pbft::Reply* reply) {
+    std::lock_guard<std::mutex> guard(request_mutex_);
+    if (request->view_change()) {
+        std::cout << "Received View change request from client: " << request->client_id() << std::endl;
+        
+        // Store the request for retry after view change
+        int64_t current_sequence = sequence_number_.load();
+        pending_requests_[current_sequence] = *request;
+        
+        pbft_.InitiateViewChange(current_view_, pbft_status_, digests_);
+        
+        // Let client know view change is in progress
+        reply->set_client_id(request->client_id());
+        reply->set_result("View Change Initiated");
+        reply->set_timestamp(request->timestamp());
+        reply->set_sequence_number(current_sequence);
+        
+        return grpc::Status::OK;
+    }
+    std::cout << "Received request from client: " << request->client_id() << std::endl;
+    return HandleRequest(request, reply);
 }
 
 // Handle PrePrepare message from leader
@@ -358,23 +375,23 @@ void Server::ProcessAggregatedCommit(const pbft::CommitRequest &commit) {
 }
 
 grpc::Status Server::ViewChange(grpc::ServerContext* context, const pbft::ViewchangeRequest* request, google::protobuf::Empty* empty) {
-    std::cout << "Received View change request from replica " << request->replica_id() << "\n";
     std::unique_lock<std::mutex> lock(view_change_mutex_);
 
     if(request->is_new_view()){
         current_view_ = request->new_view();
         std::cout << "new_view message received; updated to " << current_view_ << std::endl;
+        // Reset view change related state
+        prepare_counts_.clear();     // Will start fresh for new view
+        commit_counts_.clear();
+        view_change_counts_.clear();
+        aggregated_vc_counts_.clear();
+        waiting_for_view_change_.clear();
+        multicasted_aggregated_viewchange_.clear();
     }
 
     if (!request->is_aggregated()) {
         // Collect prepared states for the correct view number
-        for (const auto& prepared_state : request->prepared()) {
-            int sequence_number = prepared_state.sequence_number();
-
-            // Add the digest for this sequence number and view number
-            auto& replica_prepared_states = viewchange_requests_[current_view_][sequence_number];
-            replica_prepared_states = prepared_state.digest();
-        }
+        std::cout << "Received View change request from replica " << request->replica_id() << "\n";
 
         view_change_counts_[current_view_]++;
         
@@ -386,20 +403,45 @@ grpc::Status Server::ViewChange(grpc::ServerContext* context, const pbft::Viewch
         }
 
         if (should_cast) {
+          std::cout << "receveid thresholod view change, waiting for thers\n";
             lock.unlock();
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
             lock.lock();
 
             int next_view_leader = (current_view_ + 1) % 7;
-            pbft_.SendAggregatedViewChange(next_view_leader, viewchange_requests_[current_view_]);
+            pbft_.SendAggregatedViewChange(next_view_leader, viewchange_requests_[current_view_], current_view_);
             waiting_for_view_change_[current_view_] = false;
         }
     }
     else {
-      // is leader of new view, sends conformation
-      int new_view = (current_view_ + 1) % 7;
-      pbft_.MulticastNewView(new_view);
-      current_view_ = new_view;
+        // Handle aggregated view change message (only processed by new leader)
+        int new_view = (current_view_ + 1) % CLIENT_PORT_MAPPINGS.size();
+        
+        if (!is_byzantine_) {
+            // Count this aggregated view change using separate counter
+            int view_to_change = request->current_view();
+            aggregated_vc_counts_[view_to_change]++;
+            
+            if (aggregated_vc_counts_[view_to_change] >= threshold_ && 
+                !waiting_for_view_change_[view_to_change]) {
+                
+                waiting_for_view_change_[view_to_change] = true;
+                std::cout << "receveid aggregated view change, waiting for thers\n";
+                
+                // Wait for potential additional messages
+                lock.unlock();
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                lock.lock();
+                
+                if (!multicasted_aggregated_viewchange_[view_to_change]) {
+                    multicasted_aggregated_viewchange_[view_to_change] = true;
+                    
+                    // Broadcast new view message
+                    pbft_.MulticastNewView(new_view);
+                }
+            }
+        }
+
     }
 
     return grpc::Status::OK;

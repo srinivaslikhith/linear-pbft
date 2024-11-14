@@ -61,6 +61,7 @@ private:
     void HandleCommit(const pbft::CommitRequest& commit);
     void ExecuteTransaction(const std::string& sender, const std::string& receiver, int amount, const std::string& transaction_id = "");
     void ProcessAggregatedCommit(const pbft::CommitRequest &commit);
+    grpc::Status HandleRequest(const pbft::Request* request, pbft::Reply* reply);
 
     std::string replica_id_;
     PBFTH pbft_;
@@ -75,6 +76,7 @@ private:
     std::map<int, int> prepare_counts_;
     std::map<int, int> commit_counts_;
     std::map<int, int> view_change_counts_;
+    std::map<int, int> aggregated_vc_counts_;
     std::map<int64_t, std::map<std::string, std::vector<unsigned char>>> prepare_signatures_;
     std::map<int64_t, std::map<std::string, std::vector<unsigned char>>> commit_signatures_;
     std::map<int, std::map<int, std::vector<unsigned char>>> digests_;
@@ -90,6 +92,7 @@ private:
     std::map<int, bool> multicasted_aggregated_commit_;
     std::map<int, bool> multicasted_aggregated_viewchange_;
     std::map<int, Status> pbft_status_;
+    std::map<int64_t, pbft::Request> pending_requests_;
 
     std::atomic<bool> is_byzantine_{false};
     std::atomic<bool> is_inactive_{false};
